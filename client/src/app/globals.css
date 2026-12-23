@@ -1,0 +1,100 @@
+@import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
+
+/* Notunbazar palette — Forest Green #176B5B on Warm White #F8F7F2, accent #D5A85C.
+   The teal-* scale is remapped to forest green so every existing utility
+   (buttons, badges, active nav, focus rings) follows the brand centrally. */
+@theme {
+  --color-teal-50: #f3f7f3;
+  --color-teal-100: #dcebe3;
+  --color-teal-200: #c6dcd0;
+  --color-teal-300: #9fc4b2;
+  --color-teal-400: #6fa892;
+  --color-teal-500: #3e8b72;
+  --color-teal-600: #1f7a64;
+  --color-teal-700: #176b5b;
+  --color-teal-800: #125747;
+  --color-teal-900: #0e4034;
+  --color-teal-950: #34443b;
+  --color-accent: #d5a85c;
+}
+
+:root {
+  --background: #f8f7f2;
+  --foreground: #202b27;
+  --card: #ffffff;
+  --muted: #78847e;
+  --border: #e5e9e5;
+}
+
+.dark {
+  --background: #141c19;
+  --foreground: #f3f5f1;
+  --card: #1d2924;
+  --muted: #a5b2aa;
+  --border: #34443b;
+  color-scheme: dark;
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-muted: var(--muted);
+  --color-border: var(--border);
+  --font-sans: var(--font-geist-sans);
+  --font-mono: var(--font-geist-mono);
+}
+
+body {
+  background: var(--background);
+  color: var(--foreground);
+  font-family: var(--font-geist-sans), system-ui, sans-serif;
+}
+
+.btn-primary {
+  @apply inline-flex items-center justify-center gap-2 rounded-full px-5 py-2.5 text-sm font-semibold text-white shadow-sm transition disabled:cursor-not-allowed disabled:opacity-50;
+  background-color: #176b5b;
+}
+.btn-primary:hover:not(:disabled) {
+  background-color: #125747;
+}
+.btn-outline {
+  @apply inline-flex items-center justify-center gap-2 rounded-full border border-teal-200 bg-white px-5 py-2.5 text-sm font-semibold text-teal-800 transition hover:bg-teal-50 disabled:cursor-not-allowed disabled:opacity-50 dark:border-teal-900 dark:bg-transparent dark:text-teal-100 dark:hover:bg-teal-950;
+}
+.btn-danger {
+  @apply inline-flex items-center justify-center gap-2 rounded-full px-4 py-2 text-sm font-semibold text-white transition disabled:cursor-not-allowed disabled:opacity-50;
+  background-color: #b91c1c;
+}
+.input {
+  @apply w-full rounded-xl border border-teal-100 bg-white px-4 py-2.5 text-sm outline-none transition focus:border-teal-500 focus:ring-2 focus:ring-teal-100 dark:border-teal-950 dark:bg-[#1d2924] dark:focus:ring-teal-900;
+}
+.label {
+  @apply block text-sm font-medium;
+}
+.card {
+  @apply rounded-2xl border border-teal-100 bg-white shadow-sm dark:border-teal-950 dark:bg-[#1d2924];
+}
+.badge {
+  @apply inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-semibold capitalize;
+}
+@keyframes drawer-in {
+  from {
+    transform: translateX(-100%);
+  }
+  to {
+    transform: translateX(0);
+  }
+}
+.drawer-enter {
+  animation: drawer-in 220ms ease-out;
+}
+@media (prefers-reduced-motion: reduce) {
+  .drawer-enter {
+    animation: none;
+  }
+}
+
+.chip {
+  @apply inline-flex items-center gap-1.5 rounded-full border border-teal-200 bg-white px-3 py-1.5 text-xs font-medium dark:border-teal-900 dark:bg-[#1d2924] dark:text-teal-100;
+}

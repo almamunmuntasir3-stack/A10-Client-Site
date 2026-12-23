@@ -1,0 +1,220 @@
+"use client";
+import { useEffect, useState } from "react";
+import Link from "next/link";
+import Image from "next/image";
+import { ShieldCheck, CreditCard, Star, BadgeCheck, Sparkles, ArrowRight, ArrowUpRight, UserPlus, ListPlus, Handshake, PackageCheck, Users } from "lucide-react";
+import { publicFetch } from "@/lib/api";
+import ListingCard from "@/components/ListingCard";
+import { EmptyState, ErrorState, ListingSkeleton, Stars } from "@/components/ui";
+import { categoryImageSrc, type Category, type Listing } from "@/lib/market";
+
+export default function HomePage() {
+  const [categories, setCategories] = useState<Category[]>([]);
+  const [featured, setFeatured] = useState<Listing[]>([]);
+  const [reviews, setReviews] = useState<any[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState("");
+
+  async function load() {
+    try {
+      const [cats, list, rev] = await Promise.all([
+        publicFetch("/api/categories"),
+        publicFetch("/api/listings?featured=true&limit=8"),
+        publicFetch("/api/reviews/top").catch(() => ({ items: [] })),
+      ]);
+      setCategories(cats.items || []);
+      setFeatured(list.items || []);
+      setReviews(rev.items || []);
+    } catch (e: any) {
+      setError(e.message || "Could not load the marketplace");
+    } finally {
+      setLoading(false);
+    }
+  }
+  useEffect(() => {
+    (async () => { await load(); })();
+  }, []);
+
+  return (
+    <div>
+      {/* Hero — minimal mint banner: copy left, lifestyle photo right */}
+      <section className="px-3 pt-3 sm:px-5 sm:pt-5 lg:px-6" aria-label="Welcome to Notunbazar">
+        <div className="mx-auto grid max-w-7xl overflow-hidden rounded-[2rem] bg-teal-100 shadow-sm ring-1 ring-teal-900/5 lg:grid-cols-2 dark:bg-[#1D2924] dark:ring-teal-800/40">
+          <div className="flex min-w-0 flex-col justify-center p-7 sm:p-10 lg:p-14 xl:p-16">
+            <p className="text-[11px] font-bold uppercase tracking-[0.22em] text-teal-800 sm:text-xs dark:text-teal-300">
+              Bangladesh&apos;s Community Marketplace
+            </p>
+            <h1 className="mt-5 text-4xl font-black leading-[1.05] tracking-tight sm:text-5xl xl:text-6xl">
+              <span className="block text-[#202B27] dark:text-white">Old treasures</span>
+              <span className="block text-teal-700 dark:text-teal-300">New homes</span>
+            </h1>
+            <p className="mt-5 max-w-md text-base leading-relaxed text-stone-600 sm:text-lg dark:text-stone-300">
+              Buy and sell pre-loved items with ease. Turn what you no longer need into something someone else loves.
+            </p>
+            <div className="mt-8 flex flex-wrap gap-3">
+              <Link href="/listings" className="btn-primary !px-6 !py-3">
+                Browse items <ArrowRight className="h-4 w-4" aria-hidden />
+              </Link>
+              <Link href="/signup?account=sell" className="btn-outline !bg-white/70 !px-6 !py-3 dark:!bg-transparent">
+                Sell an item <ArrowUpRight className="h-4 w-4" aria-hidden />
+              </Link>
+            </div>
+            <p className="mt-8 flex items-center gap-2 text-sm text-stone-500 dark:text-stone-400">
+              <Users className="h-4 w-4 shrink-0 text-teal-700 dark:text-teal-300" aria-hidden />
+              Safe, simple, and built for Bangladesh.
+            </p>
+          </div>
+
+          <div className="relative min-h-[260px] sm:min-h-[340px] lg:min-h-full">
+            <Image
+              src="/hero-home.jpg"
+              alt="A bright, calm living room with wooden furniture and houseplants — pre-loved pieces given a second life"
+              fill
+              priority
+              sizes="(max-width: 1024px) 100vw, 50vw"
+              className="object-cover object-[65%_center] lg:object-[72%_center]"
+            />
+            {/* Gradient fade into the panel background (mint in light, surface in dark).
+                Desktop: left→right so the photo melts into the text side.
+                Mobile: top→bottom so the stacked photo melts into the text above. */}
+            <div
+              aria-hidden="true"
+              className="pointer-events-none absolute inset-0 bg-[linear-gradient(to_bottom,#dcebe3_0%,rgba(220,235,227,0.85)_22%,rgba(220,235,227,0.35)_48%,transparent_72%)] lg:hidden dark:bg-[linear-gradient(to_bottom,#1d2924_0%,rgba(29,41,36,0.85)_22%,rgba(29,41,36,0.35)_48%,transparent_72%)]"
+            />
+            <div
+              aria-hidden="true"
+              className="pointer-events-none absolute inset-0 hidden bg-[linear-gradient(to_right,#dcebe3_0%,rgba(220,235,227,0.95)_15%,rgba(220,235,227,0.65)_35%,rgba(220,235,227,0.15)_60%,transparent_80%)] lg:block dark:bg-[linear-gradient(to_right,#1d2924_0%,rgba(29,41,36,0.95)_15%,rgba(29,41,36,0.65)_35%,rgba(29,41,36,0.15)_60%,transparent_80%)]"
+            />
+          </div>
+        </div>
+      </section>
+
+      <div className="mx-auto max-w-7xl px-4 lg:px-8">
+        {error && (
+          <div className="mt-8">
+            <ErrorState message={error} retry={load} />
+          </div>
+        )}
+
+        {/* Featured */}
+        <section className="py-14" aria-labelledby="featured-heading">
+          <div className="flex items-end justify-between gap-4">
+            <div>
+              <h2 id="featured-heading" className="text-2xl font-black sm:text-3xl">Featured Listings</h2>
+              <p className="mt-1 text-sm text-stone-500">Hand-picked approved listings from our community sellers.</p>
+            </div>
+            <Link href="/listings" className="shrink-0 text-sm font-semibold text-teal-700 hover:underline dark:text-teal-300">
+              View all →
+            </Link>
+          </div>
+          <div className="mt-7">
+            {loading ? (
+              <ListingSkeleton />
+            ) : featured.length ? (
+              <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
+                {featured.map((l) => <ListingCard key={l.id} listing={l} />)}
+              </div>
+            ) : (
+              <EmptyState title="No featured listings yet" hint="New approved listings will appear here. Browse all listings or be the first to sell." />
+            )}
+          </div>
+        </section>
+
+        {/* Categories */}
+        <section className="pb-14" aria-labelledby="categories-heading">
+          <h2 id="categories-heading" className="text-2xl font-black sm:text-3xl">Popular Categories</h2>
+          <p className="mt-1 text-sm text-stone-500">Find pre-owned gems across the marketplace.</p>
+          <div className="mt-7 grid grid-cols-2 gap-4 md:grid-cols-3 lg:grid-cols-6">
+            {loading
+              ? Array.from({ length: 6 }).map((_, i) => <div key={i} className="card h-32 animate-pulse" />)
+              : categories.map((c) => (
+                  <Link key={c.id} href={`/listings?categoryId=${c.id}`} className="card group overflow-hidden transition hover:shadow-md">
+                    <span className="relative block h-24 overflow-hidden bg-teal-50 sm:h-28 dark:bg-teal-950">
+                      <Image
+                        src={categoryImageSrc(c)}
+                        alt={c.name}
+                        fill
+                        sizes="(max-width: 768px) 50vw, (max-width: 1024px) 33vw, 16vw"
+                        className="object-cover transition duration-300 group-hover:scale-105"
+                      />
+                    </span>
+                    <span className="block p-3.5">
+                      <span className="block text-sm font-bold">{c.name}</span>
+                      {c.description && <span className="mt-1 line-clamp-2 block text-xs leading-relaxed text-stone-500">{c.description}</span>}
+                    </span>
+                  </Link>
+                ))}
+          </div>
+          {!loading && categories.length === 0 && <EmptyState title="No categories yet" hint="Categories are managed by the marketplace admin." />}
+        </section>
+
+        {/* How it works */}
+        <section className="pb-14" aria-labelledby="how-heading">
+          <h2 id="how-heading" className="text-center text-2xl font-black sm:text-3xl">How Notunbazar Works</h2>
+          <div className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+            {[
+              { icon: UserPlus, title: "1. Create your account", text: "Sign up as a buyer or seller in under a minute." },
+              { icon: ListPlus, title: "2. List or browse", text: "Sellers publish products for admin approval; buyers search, filter and compare." },
+              { icon: CreditCard, title: "3. Secure transaction", text: "Pay through our verified payment gateway — orders confirm only after server-side verification." },
+              { icon: PackageCheck, title: "4. Receive & review", text: "Get your product, mark the order delivered and leave a community review." },
+            ].map((s) => (
+              <div key={s.title} className="card p-6 text-center">
+                <span className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-teal-700 text-white">
+                  <s.icon className="h-6 w-6" aria-hidden />
+                </span>
+                <h3 className="mt-4 font-bold">{s.title}</h3>
+                <p className="mt-1 text-sm text-stone-500">{s.text}</p>
+              </div>
+            ))}
+          </div>
+        </section>
+
+        {/* Why choose */}
+        <section className="pb-14" aria-labelledby="why-heading">
+          <h2 id="why-heading" className="text-center text-2xl font-black sm:text-3xl">Why Choose Notunbazar?</h2>
+          <div className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-5">
+            {[
+              { icon: BadgeCheck, title: "Verified Sellers", text: "Seller applications are reviewed by admins before selling." },
+              { icon: ShieldCheck, title: "Moderated Listings", text: "Every listing is approved before it goes public." },
+              { icon: CreditCard, title: "Secure Payments", text: "Gateway payments verified on the server, never faked." },
+              { icon: Star, title: "Community Reviews", text: "Real reviews from delivered orders build trust." },
+              { icon: Sparkles, title: "AI Shopping Assistant", text: "Describe what you need and get real matching listings." },
+            ].map((s) => (
+              <div key={s.title} className="card p-5 text-center">
+                <s.icon className="mx-auto h-8 w-8 text-teal-700 dark:text-teal-300" aria-hidden />
+                <h3 className="mt-3 font-bold">{s.title}</h3>
+                <p className="mt-1 text-sm text-stone-500">{s.text}</p>
+              </div>
+            ))}
+          </div>
+        </section>
+
+        {/* Testimonials — real reviews only */}
+        {reviews.length > 0 && (
+          <section className="pb-14" aria-labelledby="reviews-heading">
+            <h2 id="reviews-heading" className="text-2xl font-black sm:text-3xl">Loved by the community</h2>
+            <div className="mt-7 grid gap-4 md:grid-cols-3">
+              {reviews.slice(0, 3).map((r) => (
+                <figure key={r.id} className="card p-6">
+                  <Stars value={r.rating} />
+                  <blockquote className="mt-3 text-sm leading-relaxed">“{r.comment}”</blockquote>
+                  <figcaption className="mt-4 text-sm font-semibold">{r.reviewer?.name || "Community member"}</figcaption>
+                </figure>
+              ))}
+            </div>
+          </section>
+        )}
+
+        {/* CTA */}
+        <section className="mb-4 rounded-3xl bg-teal-800 px-6 py-12 text-center text-white">
+          <Handshake className="mx-auto h-10 w-10" aria-hidden />
+          <h2 className="mt-3 text-2xl font-black sm:text-3xl">Have something to sell?</h2>
+          <p className="mx-auto mt-2 max-w-lg text-teal-100">Apply as a seller, get approved by our team, and reach thousands of buyers looking for quality pre-owned goods.</p>
+          <Link href="/signup?account=sell" className="btn-primary mt-6 !bg-white !px-6 !py-3 !text-teal-800 hover:!bg-teal-50">
+            Start Selling
+          </Link>
+        </section>
+      </div>
+    </div>
+  );
+}
