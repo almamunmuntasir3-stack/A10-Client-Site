@@ -42,6 +42,7 @@ export default function TopHeader({ onMenu, menuOpen }: { onMenu: () => void; me
   const { me } = useMe();
   const { dark, mounted, toggleTheme } = useTheme();
   const router = useRouter();
+  const pathname = usePathname();
   const toast = useToast();
   const [q, setQ] = useState("");
   const [userOpen, setUserOpen] = useState(false);
@@ -103,19 +104,23 @@ export default function TopHeader({ onMenu, menuOpen }: { onMenu: () => void; me
         </Link>
       </div>
 
-      {/* Center: global search */}
-      <form onSubmit={submitSearch} role="search" className="w-full min-w-0 max-w-xl justify-self-center">
-        <label className="relative block">
-          <span className="sr-only">Search listings</span>
-          <Search className="pointer-events-none absolute left-3.5 top-1/2 h-4.5 w-4.5 -translate-y-1/2 text-teal-700 dark:text-teal-300" aria-hidden />
-          <input
-            value={q}
-            onChange={(e) => setQ(e.target.value)}
-            placeholder="Search products…"
-            className="input !rounded-full !py-2.5 !pl-10"
-          />
-        </label>
-      </form>
+      {/* Center: global search — on the home page it lives in the hero instead */}
+      {pathname === "/" ? (
+        <span aria-hidden="true" />
+      ) : (
+        <form onSubmit={submitSearch} role="search" className="w-full min-w-0 max-w-xl justify-self-center">
+          <label className="relative block">
+            <span className="sr-only">Search listings</span>
+            <Search className="pointer-events-none absolute left-3.5 top-1/2 h-4.5 w-4.5 -translate-y-1/2 text-teal-700 dark:text-teal-300" aria-hidden />
+            <input
+              value={q}
+              onChange={(e) => setQ(e.target.value)}
+              placeholder="Search products…"
+              className="input !rounded-full !py-2.5 !pl-10"
+            />
+          </label>
+        </form>
+      )}
 
       <div className="flex shrink-0 items-center justify-self-end gap-1.5 sm:gap-2.5">
         <button

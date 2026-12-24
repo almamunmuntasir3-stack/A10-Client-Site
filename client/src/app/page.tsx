@@ -2,13 +2,16 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import Image from "next/image";
-import { ShieldCheck, CreditCard, Star, BadgeCheck, Sparkles, ArrowRight, ArrowUpRight, UserPlus, ListPlus, Handshake, PackageCheck, Users } from "lucide-react";
+import { ShieldCheck, CreditCard, Star, BadgeCheck, Sparkles, ArrowRight, ArrowUpRight, UserPlus, ListPlus, Handshake, PackageCheck, Users, Search } from "lucide-react";
+import { useRouter } from "next/navigation";
 import { publicFetch } from "@/lib/api";
 import ListingCard from "@/components/ListingCard";
 import { EmptyState, ErrorState, ListingSkeleton, Stars } from "@/components/ui";
 import { categoryImageSrc, type Category, type Listing } from "@/lib/market";
 
 export default function HomePage() {
+  const router = useRouter();
+  const [heroQuery, setHeroQuery] = useState("");
   const [categories, setCategories] = useState<Category[]>([]);
   const [featured, setFeatured] = useState<Listing[]>([]);
   const [reviews, setReviews] = useState<any[]>([]);
@@ -35,12 +38,19 @@ export default function HomePage() {
     (async () => { await load(); })();
   }, []);
 
+  // Same behaviour as the navbar search (hidden on this page): go to the
+  // filtered listings for the query.
+  function submitHeroSearch(e: React.FormEvent) {
+    e.preventDefault();
+    router.push(heroQuery.trim() ? `/listings?search=${encodeURIComponent(heroQuery.trim())}` : "/listings");
+  }
+
   return (
     <div>
-      {/* Hero — minimal mint banner: copy left, lifestyle photo right */}
+      {/* Hero — solid mint panel left, lifestyle photo in its own right column */}
       <section className="px-3 pt-3 sm:px-5 sm:pt-5 lg:px-6" aria-label="Welcome to Notunbazar">
-        <div className="mx-auto grid max-w-7xl overflow-hidden rounded-[2rem] bg-teal-100 shadow-sm ring-1 ring-teal-900/5 lg:grid-cols-2 dark:bg-[#1D2924] dark:ring-teal-800/40">
-          <div className="flex min-w-0 flex-col justify-center p-7 sm:p-10 lg:p-14 xl:p-16">
+        <div className="mx-auto grid max-w-7xl overflow-hidden rounded-[2rem] shadow-sm ring-1 ring-teal-900/5 lg:grid-cols-[3fr_2fr] dark:ring-teal-800/40">
+          <div className="flex min-w-0 flex-col justify-center bg-teal-100 p-7 sm:p-10 lg:p-14 xl:p-16 dark:bg-[#1D2924]">
             <p className="text-[11px] font-bold uppercase tracking-[0.22em] text-teal-800 sm:text-xs dark:text-teal-300">
               Bangladesh&apos;s Community Marketplace
             </p>
@@ -51,6 +61,30 @@ export default function HomePage() {
             <p className="mt-5 max-w-md text-base leading-relaxed text-stone-600 sm:text-lg dark:text-stone-300">
               Buy and sell pre-loved items with ease. Turn what you no longer need into something someone else loves.
             </p>
+            <form onSubmit={submitHeroSearch} role="search" className="relative mt-8 w-full">
+              <label className="relative block">
+                <span className="sr-only">Search listings</span>
+                <Search className="pointer-events-none absolute left-4 top-1/2 h-5 w-5 -translate-y-1/2 text-teal-700 dark:text-teal-300" aria-hidden />
+                <input
+                  value={heroQuery}
+                  onChange={(e) => setHeroQuery(e.target.value)}
+                  placeholder="Search products…"
+                  className="input !rounded-full !py-3.5 !pl-12 !pr-14 text-base"
+                />
+              </label>
+              <button type="submit" aria-label="Search listings" className="btn-primary absolute right-1.5 top-1/2 -translate-y-1/2 !p-2.5">
+                <Search className="h-5 w-5" aria-hidden />
+              </button>
+            </form>
+            {categories.length > 0 && (
+              <div className="mt-4 flex flex-wrap gap-2">
+                {categories.map((c) => (
+                  <Link key={c.id} href={`/listings?categoryId=${c.id}`} className="chip">
+                    {c.name}
+                  </Link>
+                ))}
+              </div>
+            )}
             <div className="mt-8 flex flex-wrap gap-3">
               <Link href="/listings" className="btn-primary !px-6 !py-3">
                 Browse items <ArrowRight className="h-4 w-4" aria-hidden />
@@ -71,19 +105,8 @@ export default function HomePage() {
               alt="A bright, calm living room with wooden furniture and houseplants — pre-loved pieces given a second life"
               fill
               priority
-              sizes="(max-width: 1024px) 100vw, 50vw"
+              sizes="(max-width: 1024px) 100vw, 40vw"
               className="object-cover object-[65%_center] lg:object-[72%_center]"
-            />
-            {/* Gradient fade into the panel background (mint in light, surface in dark).
-                Desktop: left→right so the photo melts into the text side.
-                Mobile: top→bottom so the stacked photo melts into the text above. */}
-            <div
-              aria-hidden="true"
-              className="pointer-events-none absolute inset-0 bg-[linear-gradient(to_bottom,#dcebe3_0%,rgba(220,235,227,0.85)_22%,rgba(220,235,227,0.35)_48%,transparent_72%)] lg:hidden dark:bg-[linear-gradient(to_bottom,#1d2924_0%,rgba(29,41,36,0.85)_22%,rgba(29,41,36,0.35)_48%,transparent_72%)]"
-            />
-            <div
-              aria-hidden="true"
-              className="pointer-events-none absolute inset-0 hidden bg-[linear-gradient(to_right,#dcebe3_0%,rgba(220,235,227,0.95)_15%,rgba(220,235,227,0.65)_35%,rgba(220,235,227,0.15)_60%,transparent_80%)] lg:block dark:bg-[linear-gradient(to_right,#1d2924_0%,rgba(29,41,36,0.95)_15%,rgba(29,41,36,0.65)_35%,rgba(29,41,36,0.15)_60%,transparent_80%)]"
             />
           </div>
         </div>
