@@ -132,14 +132,19 @@ function Inner() {
         {cancelled ? (
           <p className="mt-2 text-sm capitalize">This order is {order.status}.</p>
         ) : (
-          <ol className="mt-4 flex items-center" aria-label="Order progress">
+          <ol className="mt-4 flex items-start" aria-label="Order progress">
             {TIMELINE.map((s, i) => (
-              <li key={s} className="flex flex-1 items-center last:flex-none">
-                <span className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-xs font-bold ${i <= stepIdx ? "bg-teal-700 text-white" : "bg-stone-200 text-stone-500 dark:bg-stone-800"}`}>
+              <li key={s} className="relative flex min-w-0 flex-1 flex-col items-center last:flex-none sm:flex-row sm:items-center">
+                {i < TIMELINE.length - 1 && (
+                  <span className={`absolute left-1/2 top-4 h-0.5 w-full sm:hidden ${i < stepIdx ? "bg-teal-600" : "bg-stone-200 dark:bg-stone-800"}`} aria-hidden />
+                )}
+                <span className={`relative z-10 flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-xs font-bold ${i <= stepIdx ? "bg-teal-700 text-white" : "bg-stone-200 text-stone-500 dark:bg-stone-800"}`}>
                   {i < stepIdx ? <Check className="h-4 w-4" /> : i + 1}
                 </span>
-                <span className={`ml-2 text-sm capitalize ${i <= stepIdx ? "font-semibold" : "text-stone-400"}`}>{s}</span>
-                {i < TIMELINE.length - 1 && <span className={`mx-3 h-0.5 flex-1 ${i < stepIdx ? "bg-teal-600" : "bg-stone-200 dark:bg-stone-800"}`} />}
+                <span className={`mt-1.5 text-center text-[11px] capitalize sm:ml-2 sm:mt-0 sm:text-left sm:text-sm ${i <= stepIdx ? "font-semibold" : "text-stone-400"}`}>{s}</span>
+                {i < TIMELINE.length - 1 && (
+                  <span className={`mx-3 hidden h-0.5 flex-1 sm:block ${i < stepIdx ? "bg-teal-600" : "bg-stone-200 dark:bg-stone-800"}`} aria-hidden />
+                )}
               </li>
             ))}
           </ol>
@@ -179,7 +184,7 @@ function Inner() {
           <h2 className="flex items-center gap-2 font-bold"><Star className="h-5 w-5 text-amber-500" aria-hidden /> Review this order</h2>
           <label><span className="label mb-1">Your rating (1–5)</span>
             <span className="flex items-center gap-2">
-              <input type="range" min="1" max="5" step="1" value={rating} onChange={(e) => setRating(Number(e.target.value))} aria-label="Rating" />
+              <input type="range" min="1" max="5" step="1" value={rating} onChange={(e) => setRating(Number(e.target.value))} aria-label="Rating" className="min-h-11 flex-1 sm:flex-none" />
               <Stars value={rating} size="text-xl" /> <strong>{rating}</strong>
             </span>
           </label>

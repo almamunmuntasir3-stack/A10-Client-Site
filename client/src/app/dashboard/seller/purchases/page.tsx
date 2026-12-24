@@ -2,7 +2,7 @@
 import { useEffect, useState } from "react";
 import { apiFetch } from "@/lib/api";
 import OrderTable from "@/components/OrderTable";
-import { EmptyState, ErrorState } from "@/components/ui";
+import { EmptyState, ErrorState, TableSkeleton } from "@/components/ui";
 import type { Order } from "@/lib/market";
 
 export default function SellerPurchasesPage() {
@@ -27,7 +27,7 @@ export default function SellerPurchasesPage() {
         {error ? (
           <ErrorState message={error} retry={load} />
         ) : !orders ? (
-          <div className="p-8 text-center text-stone-500">Loading purchases…</div>
+          <TableSkeleton label="Loading purchases…" />
         ) : orders.length ? (
           <OrderTable orders={orders} detailBase="/dashboard/user/orders" showSeller />
         ) : (

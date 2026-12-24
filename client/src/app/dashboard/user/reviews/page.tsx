@@ -52,7 +52,7 @@ export default function MyReviewsPage() {
               <p className="font-semibold">{o.listingTitle || "Product"} <span className="text-sm font-normal text-stone-500">· {bdt(o.amount)} · seller {o.seller?.name || ""}</span></p>
               <label><span className="label mb-1">Rating</span>
                 <span className="flex items-center gap-2">
-                  <input type="range" min="1" max="5" step="1" value={rating[o.id] || 5} onChange={(e) => setRating({ ...rating, [o.id]: Number(e.target.value) })} aria-label="Rating" />
+                  <input type="range" min="1" max="5" step="1" value={rating[o.id] || 5} onChange={(e) => setRating({ ...rating, [o.id]: Number(e.target.value) })} aria-label="Rating" className="min-h-11 flex-1 sm:flex-none" />
                   <Stars value={rating[o.id] || 5} /> <strong>{rating[o.id] || 5}</strong>
                 </span>
               </label>

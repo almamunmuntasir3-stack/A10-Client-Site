@@ -6,6 +6,7 @@ import { useMe } from "@/lib/useMe";
 import OrderTable from "@/components/OrderTable";
 import { EmptyState, ErrorState, StatCard, StatusBadge } from "@/components/ui";
 import { bdt } from "@/lib/market";
+import { BadgeCheck, Banknote, CheckCircle2, Clock, CreditCard, Package, ShoppingBag, Truck } from "lucide-react";
 
 export default function SellerOverview() {
   const { me } = useMe();
@@ -47,15 +48,15 @@ export default function SellerOverview() {
   return (
     <div>
       <h1 className="text-2xl font-black">Seller Overview</h1>
-      <div className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-        <StatCard label="Total Listings" value={s.totalListings ?? 0} />
-        <StatCard label="Active Listings" value={s.activeListings ?? 0} />
-        <StatCard label="Pending Listings" value={s.pendingListings ?? 0} />
-        <StatCard label="Sold Listings" value={s.soldListings ?? 0} />
-        <StatCard label="Orders Received" value={s.totalOrders ?? 0} />
-        <StatCard label="Total Revenue" value={bdt(s.revenue ?? 0)} />
-        <StatCard label="Pending Shipments" value={s.pendingShipments ?? 0} hint="Paid & confirmed, awaiting shipment" />
-        <StatCard label="Paid Orders" value={s.paidOrders ?? 0} />
+      <div className="mt-6 grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
+        <StatCard label="Total Listings" value={s.totalListings ?? 0} icon={<Package className="h-4.5 w-4.5" aria-hidden />} />
+        <StatCard label="Active Listings" value={s.activeListings ?? 0} icon={<BadgeCheck className="h-4.5 w-4.5" aria-hidden />} />
+        <StatCard label="Pending Listings" value={s.pendingListings ?? 0} icon={<Clock className="h-4.5 w-4.5" aria-hidden />} />
+        <StatCard label="Sold Listings" value={s.soldListings ?? 0} icon={<CheckCircle2 className="h-4.5 w-4.5" aria-hidden />} />
+        <StatCard label="Orders Received" value={s.totalOrders ?? 0} icon={<ShoppingBag className="h-4.5 w-4.5" aria-hidden />} />
+        <StatCard label="Total Revenue" value={bdt(s.revenue ?? 0)} icon={<Banknote className="h-4.5 w-4.5" aria-hidden />} />
+        <StatCard label="Pending Shipments" value={s.pendingShipments ?? 0} hint="Paid & confirmed, awaiting shipment" icon={<Truck className="h-4.5 w-4.5" aria-hidden />} />
+        <StatCard label="Paid Orders" value={s.paidOrders ?? 0} icon={<CreditCard className="h-4.5 w-4.5" aria-hidden />} />
       </div>
       <div className="mt-6 flex flex-wrap gap-3">
         <Link href="/dashboard/seller/listings/create" className="btn-primary !py-2.5">Create Listing</Link>

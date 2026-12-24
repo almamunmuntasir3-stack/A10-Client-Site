@@ -45,21 +45,24 @@ export default function SellerOrderDetail() {
       <p className="mt-1 text-sm text-stone-500">Placed {fmtDate(order.createdAt)}</p>
 
       <div className="mt-6 grid gap-4 md:grid-cols-2">
-        <div className="card p-5">
+        <div className="card p-4 sm:p-5">
           <h2 className="font-bold">Buyer &amp; fulfillment</h2>
-          <dl className="mt-3 space-y-1 text-sm">
-            <div className="flex gap-2"><dt className="w-24 text-stone-500">Buyer</dt><dd className="font-semibold">{order.buyer?.name || "—"}</dd></div>
-            <div className="flex gap-2"><dt className="w-24 text-stone-500">Email</dt><dd>{order.buyer?.email || "—"}</dd></div>
-            <div className="flex gap-2"><dt className="w-24 text-stone-500">Phone</dt><dd>{order.buyer?.phone || addr.phone || "—"}</dd></div>
-            <div className="flex gap-2"><dt className="w-24 text-stone-500">Ship to</dt><dd>{addr.name ? `${addr.name}, ` : ""}{addr.address || "—"}{addr.city ? `, ${addr.city}` : ""}{addr.postalCode ? ` ${addr.postalCode}` : ""}</dd></div>
-            {addr.notes && <div className="flex gap-2"><dt className="w-24 text-stone-500">Notes</dt><dd>{addr.notes}</dd></div>}
+          <dl className="mt-3 space-y-1.5 text-sm">
+            <div className="flex gap-2"><dt className="w-20 shrink-0 text-stone-500 sm:w-24">Buyer</dt><dd className="min-w-0 font-semibold break-words">{order.buyer?.name || "—"}</dd></div>
+            <div className="flex gap-2"><dt className="w-20 shrink-0 text-stone-500 sm:w-24">Email</dt><dd className="min-w-0 break-words">{order.buyer?.email || "—"}</dd></div>
+            <div className="flex gap-2"><dt className="w-20 shrink-0 text-stone-500 sm:w-24">Phone</dt><dd className="min-w-0 break-words">{order.buyer?.phone || addr.phone || "—"}</dd></div>
+            <div className="flex gap-2"><dt className="w-20 shrink-0 text-stone-500 sm:w-24">Ship to</dt><dd className="min-w-0 break-words">{addr.name ? `${addr.name}, ` : ""}{addr.address || "—"}{addr.city ? `, ${addr.city}` : ""}{addr.postalCode ? ` ${addr.postalCode}` : ""}</dd></div>
+            {addr.notes && <div className="flex gap-2"><dt className="w-20 shrink-0 text-stone-500 sm:w-24">Notes</dt><dd className="min-w-0 break-words">{addr.notes}</dd></div>}
           </dl>
         </div>
-        <div className="card p-5">
+        <div className="card p-4 sm:p-5">
           <h2 className="font-bold">Item &amp; payment</h2>
           <div className="mt-3 flex items-center gap-3">
-            {order.listingImage && <img src={order.listingImage} alt="" className="h-14 w-16 rounded-xl object-cover" />}
-            <div><Link href={`/listings/${order.listingId}`} className="font-semibold hover:underline">{order.listingTitle || "Product"}</Link><p className="text-sm text-stone-500">{bdt(order.amount)}</p></div>
+            {order.listingImage && (
+              // eslint-disable-next-line @next/next/no-img-element
+              <img src={order.listingImage} alt="" className="h-14 w-16 shrink-0 rounded-xl object-cover" />
+            )}
+            <div className="min-w-0"><Link href={`/listings/${order.listingId}`} className="font-semibold hover:underline">{order.listingTitle || "Product"}</Link><p className="text-sm text-stone-500">{bdt(order.amount)}</p></div>
           </div>
           <div className="mt-3 flex flex-wrap gap-2"><StatusBadge status={order.status} /><StatusBadge status={order.paymentStatus} /></div>
           {order.payments?.length > 0 && <p className="mt-3 font-mono text-xs text-stone-500">Txn: {order.payments[0].transactionId}</p>}

@@ -33,14 +33,14 @@ export default function MyOrdersPage() {
     <div>
       <h1 className="text-2xl font-black">My Orders</h1>
       <div className="mt-4 flex flex-wrap gap-3">
-        <label><span className="sr-only">Order status</span>
-          <select className="input !w-auto !py-2" value={status} onChange={(e) => setStatus(e.target.value)}>
+        <label className="w-full sm:w-auto"><span className="sr-only">Order status</span>
+          <select className="input sm:!w-auto" value={status} onChange={(e) => setStatus(e.target.value)}>
             <option value="">All order statuses</option>
             {["pending", "confirmed", "shipped", "delivered", "cancelled", "refunded"].map((s) => <option key={s} value={s} className="capitalize">{s}</option>)}
           </select>
         </label>
-        <label><span className="sr-only">Payment status</span>
-          <select className="input !w-auto !py-2" value={paymentStatus} onChange={(e) => setPaymentStatus(e.target.value)}>
+        <label className="w-full sm:w-auto"><span className="sr-only">Payment status</span>
+          <select className="input sm:!w-auto" value={paymentStatus} onChange={(e) => setPaymentStatus(e.target.value)}>
             <option value="">All payment statuses</option>
             {["unpaid", "paid", "failed", "refunded"].map((s) => <option key={s} value={s} className="capitalize">{s}</option>)}
           </select>

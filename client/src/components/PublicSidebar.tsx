@@ -1,8 +1,10 @@
 "use client";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Home, LayoutGrid, Shapes, Info, Mail, Recycle, ArrowRight, X } from "lucide-react";
+import { Home, LayoutGrid, Shapes, Info, Mail, Recycle, ArrowRight, X, Heart, LayoutDashboard, Moon, Sun } from "lucide-react";
 import { useMe } from "@/lib/useMe";
+import { useTheme } from "./Providers";
+import { dashboardHome, sellHrefFor, wishlistHrefFor } from "@/lib/market";
 
 const NAV = [
   { href: "/", label: "Home", icon: Home },
@@ -20,7 +22,15 @@ function isActive(pathname: string, href: string) {
 export default function PublicSidebar({ onNavigate, onClose }: { onNavigate?: () => void; onClose?: () => void }) {
   const pathname = usePathname();
   const { me } = useMe();
-  const sellHref = me ? (me.role === "seller" ? "/dashboard/seller/listings/create" : "/dashboard/user/become-seller") : "/signup?account=sell";
+  const { dark, mounted, toggleTheme } = useTheme();
+  const sellHref = sellHrefFor(me);
+  const wishlistHref = wishlistHrefFor(me);
+  const extraNav = me
+    ? [
+        { href: dashboardHome(me), label: "Dashboard", icon: LayoutDashboard },
+        ...(wishlistHref ? [{ href: wishlistHref, label: "Wishlist", icon: Heart }] : []),
+      ]
+    : [];
 
   return (
     <div className="flex h-full flex-col bg-white dark:bg-[#1D2924]">
@@ -45,7 +55,7 @@ export default function PublicSidebar({ onNavigate, onClose }: { onNavigate?: ()
       </div>
 
       <nav className="flex-1 space-y-1 overflow-y-auto px-3 py-3" aria-label="Primary">
-        {NAV.map((item) => {
+        {[...NAV, ...extraNav].map((item) => {
           const active = isActive(pathname, item.href);
           return (
             <Link
@@ -67,17 +77,27 @@ export default function PublicSidebar({ onNavigate, onClose }: { onNavigate?: ()
       </nav>
 
       <div className="p-4">
-        <div className="rounded-2xl bg-teal-50 p-4 dark:bg-teal-950/70">
-          <p className="text-sm font-bold">Sell what you don&apos;t use</p>
-          <p className="mt-1 text-xs leading-relaxed text-stone-500 dark:text-stone-400">Reach our community of buyers with a free listing.</p>
-          <Link
-            href={sellHref}
-            onClick={onNavigate}
-            className="mt-3 inline-flex items-center gap-1.5 text-sm font-semibold text-teal-700 hover:underline dark:text-teal-300"
-          >
-            Start selling <ArrowRight className="h-4 w-4" aria-hidden />
-          </Link>
-        </div>
+        <button
+          onClick={toggleTheme}
+          className="btn-outline mb-3 w-full sm:hidden"
+          aria-label={mounted ? (dark ? "Switch to light mode" : "Switch to dark mode") : "Toggle theme"}
+        >
+          {mounted ? (dark ? <Sun className="h-4 w-4" aria-hidden /> : <Moon className="h-4 w-4" aria-hidden />) : <span className="h-4 w-4" aria-hidden />}
+          {mounted ? (dark ? "Light mode" : "Dark mode") : "Theme"}
+        </button>
+        {sellHref && (
+          <div className="rounded-2xl bg-teal-50 p-4 dark:bg-teal-950/70">
+            <p className="text-sm font-bold">Sell what you don&apos;t use</p>
+            <p className="mt-1 text-xs leading-relaxed text-stone-500 dark:text-stone-400">Reach our community of buyers with a free listing.</p>
+            <Link
+              href={sellHref}
+              onClick={onNavigate}
+              className="mt-3 inline-flex items-center gap-1.5 text-sm font-semibold text-teal-700 hover:underline dark:text-teal-300"
+            >
+              Start selling <ArrowRight className="h-4 w-4" aria-hidden />
+            </Link>
+          </div>
+        )}
         <p className="mt-4 px-1 text-[11px] text-stone-400">© {new Date().getFullYear()} Notunbazar</p>
       </div>
     </div>

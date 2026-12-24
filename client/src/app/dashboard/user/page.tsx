@@ -38,7 +38,7 @@ export default function UserOverview() {
     <div>
       <h1 className="text-2xl font-black">Buyer Overview</h1>
       <p className="mt-1 text-sm text-stone-500">Welcome back, {data.user?.name}. Here&apos;s your marketplace activity.</p>
-      <div className="mt-6 grid gap-4 sm:grid-cols-3">
+      <div className="mt-6 grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-3">
         <StatCard label="Total Orders" value={data.buyer?.totalOrders ?? 0} />
         <StatCard label="Total Spent" value={bdt(data.buyer?.totalSpent ?? 0)} />
         <StatCard label="Wishlist Items" value={data.buyer?.wishlistCount ?? 0} />

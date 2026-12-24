@@ -4,7 +4,7 @@ import Link from "next/link";
 import { apiFetch } from "@/lib/api";
 import { useToast } from "@/components/Providers";
 import OrderTable from "@/components/OrderTable";
-import { ConfirmDialog, EmptyState, ErrorState, Pagination } from "@/components/ui";
+import { ConfirmDialog, EmptyState, ErrorState, Pagination, TableSkeleton } from "@/components/ui";
 import type { Order, Paged } from "@/lib/market";
 
 export default function AdminOrdersPage() {
@@ -54,15 +54,15 @@ export default function AdminOrdersPage() {
     <div>
       <h1 className="text-2xl font-black">Manage Orders</h1>
       <div className="mt-4 flex flex-wrap gap-3">
-        <label className="min-w-52 flex-1"><span className="sr-only">Search orders</span><input className="input !py-2" value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Search order ID or product…" /></label>
-        <label><span className="sr-only">Order status</span>
-          <select className="input !w-auto !py-2" value={status} onChange={(e) => setStatus(e.target.value)}>
+        <label className="min-w-0 flex-1 basis-full sm:basis-auto sm:min-w-52"><span className="sr-only">Search orders</span><input className="input" value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Search order ID or product…" /></label>
+        <label className="w-full sm:w-auto"><span className="sr-only">Order status</span>
+          <select className="input sm:!w-auto" value={status} onChange={(e) => setStatus(e.target.value)}>
             <option value="">All order statuses</option>
             {["pending", "confirmed", "shipped", "delivered", "cancelled", "refunded"].map((s) => <option key={s} value={s} className="capitalize">{s}</option>)}
           </select>
         </label>
-        <label><span className="sr-only">Payment status</span>
-          <select className="input !w-auto !py-2" value={paymentStatus} onChange={(e) => setPaymentStatus(e.target.value)}>
+        <label className="w-full sm:w-auto"><span className="sr-only">Payment status</span>
+          <select className="input sm:!w-auto" value={paymentStatus} onChange={(e) => setPaymentStatus(e.target.value)}>
             <option value="">All payment statuses</option>
             {["unpaid", "paid", "failed", "refunded"].map((s) => <option key={s} value={s} className="capitalize">{s}</option>)}
           </select>
@@ -71,13 +71,13 @@ export default function AdminOrdersPage() {
 
       <div className="mt-5">
         {error ? <ErrorState message={error} retry={() => load(page)} />
-          : !data ? <div className="p-8 text-center text-stone-500">Loading orders…</div>
+          : !data ? <TableSkeleton label="Loading orders…" />
           : data.items.length ? (
             <>
               <OrderTable orders={data.items} detailBase="/dashboard/admin/orders" showBuyer showSeller />
               <div className="mt-3 flex flex-wrap gap-2">
                 {data.items.filter((o) => o.paymentStatus === "paid").map((o) => (
-                  <button key={o.id} onClick={() => setRefundFor(o)} className="btn-outline !py-1.5 text-xs">Refund order #{o.id.slice(-8)}</button>
+                  <button key={o.id} onClick={() => setRefundFor(o)} className="btn-outline">Refund order #{o.id.slice(-8)}</button>
                 ))}
               </div>
               <Pagination page={data.page} pages={data.pages} onChange={(p) => { setPage(p); load(p); }} />

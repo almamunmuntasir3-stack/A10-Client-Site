@@ -59,7 +59,7 @@ function ProfileFormInner({ me, seller, onSaved }: { me: Me; seller: boolean; on
   }
 
   return (
-    <form onSubmit={submit} className="card max-w-2xl space-y-4 p-6">
+    <form onSubmit={submit} className="card max-w-2xl space-y-4 p-5 sm:p-6">
       <div className="flex items-center gap-4">
         {preview ? (
           // eslint-disable-next-line @next/next/no-img-element
@@ -77,7 +77,7 @@ function ProfileFormInner({ me, seller, onSaved }: { me: Me; seller: boolean; on
       </div>
       <label><span className="label mb-1">Full name</span><input className="input" value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} required autoComplete="name" /></label>
       <div className="grid gap-4 sm:grid-cols-2">
-        <label><span className="label mb-1">Phone</span><input className="input" value={form.phone} onChange={(e) => setForm({ ...form, phone: e.target.value })} autoComplete="tel" /></label>
+        <label><span className="label mb-1">Phone</span><input type="tel" inputMode="tel" className="input" value={form.phone} onChange={(e) => setForm({ ...form, phone: e.target.value })} autoComplete="tel" /></label>
         <label><span className="label mb-1">Email</span><input className="input bg-stone-50" value={me.email || ""} disabled aria-readonly /></label>
       </div>
       <label><span className="label mb-1">Address</span><input className="input" value={form.address} onChange={(e) => setForm({ ...form, address: e.target.value })} autoComplete="street-address" /></label>

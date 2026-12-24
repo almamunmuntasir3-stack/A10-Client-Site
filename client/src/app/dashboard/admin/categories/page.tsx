@@ -3,7 +3,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { Trash2 } from "lucide-react";
 import { apiFetch, publicFetch } from "@/lib/api";
 import { useToast } from "@/components/Providers";
-import { ConfirmDialog, EmptyState, ErrorState } from "@/components/ui";
+import { ConfirmDialog, EmptyState, ErrorState, TableSkeleton } from "@/components/ui";
 import type { Category } from "@/lib/market";
 
 export default function AdminCategoriesPage() {
@@ -79,42 +79,73 @@ export default function AdminCategoriesPage() {
   return (
     <div>
       <h1 className="text-2xl font-black">Manage Categories</h1>
-      <form onSubmit={submit} className="card mt-5 max-w-2xl space-y-3 p-5">
+      <form onSubmit={submit} className="card mt-5 max-w-2xl space-y-3 p-4 sm:p-5">
         <h2 className="font-bold">{editing ? "Edit category" : "Add category"}</h2>
         <label><span className="label mb-1">Name *</span><input className="input" value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} required maxLength={80} /></label>
         <label><span className="label mb-1">Description</span><input className="input" value={form.description} onChange={(e) => setForm({ ...form, description: e.target.value })} maxLength={300} /></label>
         <div>
           <span className="label mb-1">Image (optional)</span>
           <div className="flex items-center gap-3">
-            {form.image && <img src={form.image} alt="" className="h-12 w-16 rounded-lg object-cover" />}
-            <button type="button" className="btn-outline !py-1.5 text-xs" onClick={() => fileRef.current?.click()}>Upload image</button>
+            {form.image && (
+              // eslint-disable-next-line @next/next/no-img-element
+              <img src={form.image} alt="" className="h-12 w-16 rounded-lg object-cover" />
+            )}
+            <button type="button" className="btn-outline" onClick={() => fileRef.current?.click()}>Upload image</button>
             <input ref={fileRef} type="file" accept="image/png,image/jpeg,image/webp,image/gif" className="hidden" onChange={(e) => uploadImage(e.target.files?.[0])} />
           </div>
         </div>
         <div className="flex gap-2">
-          <button className="btn-primary !py-2" disabled={busy}>{busy ? "Saving…" : editing ? "Save changes" : "Add category"}</button>
-          {editing && <button type="button" className="btn-outline !py-2" onClick={() => { setEditing(null); setForm({ name: "", description: "", image: "" }); }}>Cancel edit</button>}
+          <button className="btn-primary" disabled={busy}>{busy ? "Saving…" : editing ? "Save changes" : "Add category"}</button>
+          {editing && <button type="button" className="btn-outline" onClick={() => { setEditing(null); setForm({ name: "", description: "", image: "" }); }}>Cancel edit</button>}
         </div>
       </form>
 
       <div className="mt-6">
         {error ? <ErrorState message={error} retry={load} />
-          : !cats ? <div className="p-8 text-center text-stone-500">Loading categories…</div>
+          : !cats ? <TableSkeleton label="Loading categories…" />
           : cats.length ? (
-            <div className="card overflow-x-auto">
-              <table className="w-full min-w-[640px] text-left text-sm">
+            <>
+            {/* Mobile: one card per category */}
+            <div className="space-y-3 md:hidden">
+              {cats.map((c) => (
+                <article key={c.id} className="card p-4">
+                  <div className="flex items-center gap-3">
+                    {c.image ? (
+                      // eslint-disable-next-line @next/next/no-img-element
+                      <img src={c.image} alt="" className="h-12 w-16 shrink-0 rounded-xl object-cover" />
+                    ) : null}
+                    <div className="min-w-0">
+                      <p className="font-semibold">{c.name}</p>
+                      <p className="mt-0.5 text-sm text-stone-500 dark:text-stone-400">{c.description || "—"}</p>
+                    </div>
+                    <span className="ml-auto shrink-0">{c.isActive === false ? <span className="badge bg-stone-200 text-stone-600 dark:bg-stone-800">Inactive</span> : <span className="badge bg-teal-100 text-teal-800 dark:bg-teal-900">Active</span>}</span>
+                  </div>
+                  <div className="mt-3 flex gap-2">
+                    <button className="btn-outline flex-1 !px-3" onClick={() => { setEditing(c.id); setForm({ name: c.name, description: c.description || "", image: c.image || "" }); window.scrollTo({ top: 0, behavior: "smooth" }); }}>Edit</button>
+                    <button className="btn-outline flex-1 !px-3" onClick={() => toggleActive(c)}>{c.isActive === false ? "Activate" : "Deactivate"}</button>
+                    <button className="btn-danger !px-3" onClick={() => setToDelete(c)} aria-label={`Delete ${c.name}`}><Trash2 className="h-4 w-4" aria-hidden /></button>
+                  </div>
+                </article>
+              ))}
+            </div>
+
+            <div className="table-wrap hidden md:block">
+              <table className="table min-w-[640px]">
                 <thead><tr className="border-b border-teal-100 text-stone-500 dark:border-teal-950"><th className="px-4 py-3 font-medium">Category</th><th className="px-4 py-3 font-medium">Description</th><th className="px-4 py-3 font-medium">Active</th><th className="px-4 py-3 font-medium">Actions</th></tr></thead>
                 <tbody>
                   {cats.map((c) => (
                     <tr key={c.id} className="border-b border-teal-50 last:border-0 dark:border-teal-950/60">
-                      <td className="px-4 py-3"><span className="flex items-center gap-2 font-semibold">{c.image ? <img src={c.image} alt="" className="h-8 w-11 rounded-lg object-cover" /> : null}{c.name}</span></td>
+                      <td className="px-4 py-3"><span className="flex items-center gap-2 font-semibold">{c.image ? (
+                        // eslint-disable-next-line @next/next/no-img-element
+                        <img src={c.image} alt="" className="h-8 w-11 rounded-lg object-cover" />
+                      ) : null}{c.name}</span></td>
                       <td className="px-4 py-3 text-stone-500">{c.description || "—"}</td>
                       <td className="px-4 py-3">{c.isActive === false ? <span className="badge bg-stone-200 text-stone-600 dark:bg-stone-800">Inactive</span> : <span className="badge bg-teal-100 text-teal-800 dark:bg-teal-900">Active</span>}</td>
                       <td className="px-4 py-3">
                         <span className="flex gap-1">
-                          <button className="btn-outline !px-3 !py-1.5 text-xs" onClick={() => { setEditing(c.id); setForm({ name: c.name, description: c.description || "", image: c.image || "" }); window.scrollTo({ top: 0, behavior: "smooth" }); }}>Edit</button>
-                          <button className="btn-outline !px-3 !py-1.5 text-xs" onClick={() => toggleActive(c)}>{c.isActive === false ? "Activate" : "Deactivate"}</button>
-                          <button className="btn-danger !px-3 !py-1.5 text-xs" onClick={() => setToDelete(c)} aria-label={`Delete ${c.name}`}><Trash2 className="h-3.5 w-3.5" /></button>
+                          <button className="btn-outline !px-3" onClick={() => { setEditing(c.id); setForm({ name: c.name, description: c.description || "", image: c.image || "" }); window.scrollTo({ top: 0, behavior: "smooth" }); }}>Edit</button>
+                          <button className="btn-outline !px-3" onClick={() => toggleActive(c)}>{c.isActive === false ? "Activate" : "Deactivate"}</button>
+                          <button className="btn-danger !px-3" onClick={() => setToDelete(c)} aria-label={`Delete ${c.name}`}><Trash2 className="h-3.5 w-3.5" /></button>
                         </span>
                       </td>
                     </tr>
@@ -122,6 +153,7 @@ export default function AdminCategoriesPage() {
                 </tbody>
               </table>
             </div>
+            </>
           ) : <EmptyState title="No categories yet" hint="Add the first category above." />}
       </div>
 

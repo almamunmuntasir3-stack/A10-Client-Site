@@ -99,3 +99,39 @@ export function dashboardHome(me: Me | null | undefined): string {
   if (role === "seller") return "/dashboard/seller";
   return "/dashboard/user";
 }
+
+function normalizedRole(me: Me | null | undefined): string {
+  return me?.role === "vendor" ? "seller" : me?.role || "user";
+}
+
+/** Where a signed-in user's own profile lives (admins have their own area). */
+export function profileHrefFor(me: Me | null | undefined): string {
+  const role = normalizedRole(me);
+  if (role === "admin") return "/dashboard/admin/profile";
+  if (role === "seller") return "/dashboard/seller/profile";
+  return "/dashboard/user/profile";
+}
+
+/** The orders list belonging to the user's role. */
+export function ordersHrefFor(me: Me | null | undefined): string {
+  const role = normalizedRole(me);
+  if (role === "admin") return "/dashboard/admin/orders";
+  if (role === "seller") return "/dashboard/seller/orders";
+  return "/dashboard/user/orders";
+}
+
+/** "Sell an item" destination by role; null when the role has no sell flow (admin). */
+export function sellHrefFor(me: Me | null | undefined): string | null {
+  if (!me) return "/signup?account=sell";
+  const role = normalizedRole(me);
+  if (role === "admin") return null;
+  if (role === "seller") return "/dashboard/seller/listings/create";
+  return "/dashboard/user/become-seller";
+}
+
+/** Wishlist destination by role; null for admin (no wishlist area). Guests are sent to log in first. */
+export function wishlistHrefFor(me: Me | null | undefined): string | null {
+  if (!me) return `/login?redirect=${encodeURIComponent("/dashboard/user/wishlist")}`;
+  if (normalizedRole(me) === "admin") return null;
+  return "/dashboard/user/wishlist";
+}

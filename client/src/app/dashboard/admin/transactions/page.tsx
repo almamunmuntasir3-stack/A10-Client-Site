@@ -3,7 +3,7 @@ import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
 import { apiFetch } from "@/lib/api";
 import { useToast } from "@/components/Providers";
-import { ConfirmDialog, EmptyState, ErrorState, Pagination, StatusBadge, fmtDate } from "@/components/ui";
+import { ConfirmDialog, EmptyState, ErrorState, Pagination, StatusBadge, TableSkeleton, fmtDate } from "@/components/ui";
 import { bdt } from "@/lib/market";
 
 export default function AdminTransactionsPage() {
@@ -49,9 +49,9 @@ export default function AdminTransactionsPage() {
       <h1 className="text-2xl font-black">Transactions</h1>
       <p className="mt-1 text-sm text-stone-500">All payment-gateway records. Only verified paid payments count as revenue.</p>
       <div className="mt-4 flex flex-wrap gap-3">
-        <label className="min-w-52 flex-1"><span className="sr-only">Search transactions</span><input className="input !py-2" value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Search transaction or order ID…" /></label>
-        <label><span className="sr-only">Status</span>
-          <select className="input !w-auto !py-2" value={status} onChange={(e) => setStatus(e.target.value)}>
+        <label className="min-w-0 flex-1 basis-full sm:basis-auto sm:min-w-52"><span className="sr-only">Search transactions</span><input className="input" value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Search transaction or order ID…" /></label>
+        <label className="w-full sm:w-auto"><span className="sr-only">Status</span>
+          <select className="input sm:!w-auto" value={status} onChange={(e) => setStatus(e.target.value)}>
             <option value="">All statuses</option><option value="pending">Pending</option><option value="paid">Paid</option><option value="failed">Failed</option><option value="refunded">Refunded</option>
           </select>
         </label>
@@ -59,11 +59,34 @@ export default function AdminTransactionsPage() {
 
       <div className="mt-5">
         {error ? <ErrorState message={error} retry={() => load(page)} />
-          : !data ? <div className="p-8 text-center text-stone-500">Loading transactions…</div>
+          : !data ? <TableSkeleton label="Loading transactions…" />
           : data.items.length ? (
             <>
-              <div className="card overflow-x-auto">
-                <table className="w-full min-w-[820px] text-left text-sm">
+              {/* Mobile: one card per transaction */}
+              <div className="space-y-3 md:hidden">
+                {data.items.map((p: any) => (
+                  <article key={p.id} className="card p-4">
+                    <div className="flex flex-wrap items-center gap-2">
+                      <p className="text-lg font-black text-teal-800 dark:text-teal-200">{bdt(p.amount)}</p>
+                      <StatusBadge status={p.status} />
+                      <Link href={`/dashboard/admin/orders/${p.orderId}`} className="ml-auto font-mono text-xs text-teal-700 underline dark:text-teal-300">#{String(p.orderId).slice(-8)}</Link>
+                    </div>
+                    <dl className="mt-3 space-y-1.5 text-sm">
+                      <div className="flex gap-2"><dt className="w-24 shrink-0 text-stone-500">Transaction</dt><dd className="min-w-0 font-mono text-xs break-all">{p.transactionId}</dd></div>
+                      <div className="flex gap-2"><dt className="w-24 shrink-0 text-stone-500">Buyer</dt><dd className="min-w-0 break-words">{p.buyer?.name || "—"}</dd></div>
+                      <div className="flex gap-2"><dt className="w-24 shrink-0 text-stone-500">Seller</dt><dd className="min-w-0 break-words">{p.seller?.name || "—"}</dd></div>
+                      <div className="flex gap-2"><dt className="w-24 shrink-0 text-stone-500">Method</dt><dd className="capitalize">{p.method || "stripe"}</dd></div>
+                      <div className="flex gap-2"><dt className="w-24 shrink-0 text-stone-500">Date</dt><dd className="text-stone-500 dark:text-stone-400">{fmtDate(p.createdAt)}</dd></div>
+                    </dl>
+                    {p.status === "paid" && (
+                      <button className="btn-outline mt-3 w-full" onClick={() => setRefundFor(p)}>Refund</button>
+                    )}
+                  </article>
+                ))}
+              </div>
+
+              <div className="table-wrap hidden md:block">
+                <table className="table min-w-[820px]">
                   <thead><tr className="border-b border-teal-100 text-stone-500 dark:border-teal-950"><th className="px-4 py-3 font-medium">Transaction</th><th className="px-4 py-3 font-medium">Order</th><th className="px-4 py-3 font-medium">Buyer</th><th className="px-4 py-3 font-medium">Seller</th><th className="px-4 py-3 font-medium">Amount</th><th className="px-4 py-3 font-medium">Method</th><th className="px-4 py-3 font-medium">Status</th><th className="px-4 py-3 font-medium">Date</th><th className="px-4 py-3 font-medium">Action</th></tr></thead>
                   <tbody>
                     {data.items.map((p: any) => (
@@ -76,7 +99,7 @@ export default function AdminTransactionsPage() {
                         <td className="px-4 py-3 capitalize">{p.method || "stripe"}</td>
                         <td className="px-4 py-3"><StatusBadge status={p.status} /></td>
                         <td className="px-4 py-3 text-stone-500">{fmtDate(p.createdAt)}</td>
-                        <td className="px-4 py-3">{p.status === "paid" && <button className="btn-outline !px-3 !py-1.5 text-xs" onClick={() => setRefundFor(p)}>Refund</button>}</td>
+                        <td className="px-4 py-3">{p.status === "paid" && <button className="btn-outline !px-3" onClick={() => setRefundFor(p)}>Refund</button>}</td>
                       </tr>
                     ))}
                   </tbody>

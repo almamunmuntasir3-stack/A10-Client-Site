@@ -36,7 +36,7 @@ export default function WishlistPage() {
         ) : !items ? (
           <div className="p-8 text-center text-stone-500">Loading wishlist…</div>
         ) : items.length ? (
-          <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+          <div className="grid auto-rows-fr grid-cols-2 gap-3 sm:gap-5 lg:grid-cols-3">
             {items.map((l) => <ListingCard key={l.id} listing={l} wishlisted onWishlist={onToggle} />)}
           </div>
         ) : (

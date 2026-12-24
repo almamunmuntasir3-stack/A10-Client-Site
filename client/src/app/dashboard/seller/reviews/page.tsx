@@ -27,7 +27,7 @@ export default function SellerReviewsPage() {
       <div className="mt-5 space-y-3">
         {data.items.length ? (
           data.items.map((r: any) => (
-            <div key={r.id} className="card p-5">
+            <div key={r.id} className="card p-4 sm:p-5">
               <Stars value={r.rating} />
               {r.comment && <p className="mt-2 text-sm">“{r.comment}”</p>}
               <p className="mt-1 text-xs text-stone-400">From {r.reviewer?.name || "a buyer"}</p>

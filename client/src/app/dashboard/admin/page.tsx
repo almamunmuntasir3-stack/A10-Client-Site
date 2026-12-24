@@ -1,8 +1,9 @@
 "use client";
 import { useEffect, useState } from "react";
 import { apiFetch } from "@/lib/api";
-import { ErrorState, StatCard } from "@/components/ui";
+import { EmptyState, ErrorState, StatCard } from "@/components/ui";
 import { bdt } from "@/lib/market";
+import { BadgeCheck, Banknote, CheckCircle2, Clock, Package, ShoppingBag, ShoppingCart, Store, Users } from "lucide-react";
 
 function Bars({ title, rows, valueKey, fmt }: { title: string; rows: any[]; valueKey: string; fmt: (n: number) => string }) {
   const max = Math.max(1, ...rows.map((r) => Number(r[valueKey]) || 0));
@@ -19,7 +20,7 @@ function Bars({ title, rows, valueKey, fmt }: { title: string; rows: any[]; valu
           ))}
         </div>
       ) : (
-        <p className="mt-4 text-sm text-stone-500">No data in the last 12 months yet.</p>
+        <EmptyState title="No data in the last 12 months yet." />
       )}
     </div>
   );
@@ -45,17 +46,17 @@ export default function AdminOverview() {
     <div>
       <h1 className="text-2xl font-black">Admin Overview</h1>
       <p className="mt-1 text-sm text-stone-500">Platform health, computed with MongoDB aggregation pipelines.</p>
-      <div className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-        <StatCard label="Total Users" value={t.users} />
-        <StatCard label="Total Sellers" value={t.sellers} hint={`${t.pendingSellers} pending · ${t.approvedSellers} approved · ${t.rejectedSellers} rejected`} />
-        <StatCard label="Pending Sellers" value={t.pendingSellers} />
-        <StatCard label="Approved Sellers" value={t.approvedSellers} />
-        <StatCard label="Total Listings" value={t.listings} />
-        <StatCard label="Active Listings" value={t.activeListings} hint={`${t.pendingListings} pending · ${t.rejectedListings} rejected`} />
-        <StatCard label="Pending Listings" value={t.pendingListings} />
-        <StatCard label="Sold Listings" value={t.soldListings} />
-        <StatCard label="Total Orders" value={t.orders} />
-        <StatCard label="Total Revenue" value={bdt(t.revenue)} hint="Verified paid payments" />
+      <div className="mt-6 grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
+        <StatCard label="Total Users" value={t.users} icon={<Users className="h-4.5 w-4.5" aria-hidden />} />
+        <StatCard label="Total Sellers" value={t.sellers} hint={`${t.pendingSellers} pending · ${t.approvedSellers} approved · ${t.rejectedSellers} rejected`} icon={<Store className="h-4.5 w-4.5" aria-hidden />} />
+        <StatCard label="Pending Sellers" value={t.pendingSellers} icon={<Clock className="h-4.5 w-4.5" aria-hidden />} />
+        <StatCard label="Approved Sellers" value={t.approvedSellers} icon={<BadgeCheck className="h-4.5 w-4.5" aria-hidden />} />
+        <StatCard label="Total Listings" value={t.listings} icon={<Package className="h-4.5 w-4.5" aria-hidden />} />
+        <StatCard label="Active Listings" value={t.activeListings} hint={`${t.pendingListings} pending · ${t.rejectedListings} rejected`} icon={<CheckCircle2 className="h-4.5 w-4.5" aria-hidden />} />
+        <StatCard label="Pending Listings" value={t.pendingListings} icon={<Clock className="h-4.5 w-4.5" aria-hidden />} />
+        <StatCard label="Sold Listings" value={t.soldListings} icon={<ShoppingBag className="h-4.5 w-4.5" aria-hidden />} />
+        <StatCard label="Total Orders" value={t.orders} icon={<ShoppingCart className="h-4.5 w-4.5" aria-hidden />} />
+        <StatCard label="Total Revenue" value={bdt(t.revenue)} hint="Verified paid payments" icon={<Banknote className="h-4.5 w-4.5" aria-hidden />} />
       </div>
 
       <div className="mt-6 grid gap-4 lg:grid-cols-2">
@@ -75,16 +76,19 @@ export default function AdminOverview() {
                 </li>
               ))}
             </ul>
-          ) : <p className="mt-3 text-sm text-stone-500">No listing data yet.</p>}
+          ) : <EmptyState title="No listing data yet." />}
         </div>
         <div className="card p-5">
           <h2 className="font-bold">Listing Status Distribution</h2>
-          <ul className="mt-3 space-y-2 text-sm capitalize">
-            {(data.listingStatusDistribution || []).map((s: any) => (
-              <li key={s._id} className="flex justify-between border-b border-teal-50 pb-2 last:border-0 dark:border-teal-950"><span>{s._id}</span><strong>{s.count}</strong></li>
-            ))}
-            {!data.listingStatusDistribution?.length && <li className="text-stone-500">No listings yet.</li>}
-          </ul>
+          {data.listingStatusDistribution?.length ? (
+            <ul className="mt-3 space-y-2 text-sm capitalize">
+              {data.listingStatusDistribution.map((s: any) => (
+                <li key={s._id} className="flex justify-between border-b border-teal-50 pb-2 last:border-0 dark:border-teal-950"><span>{s._id}</span><strong>{s.count}</strong></li>
+              ))}
+            </ul>
+          ) : (
+            <EmptyState title="No listings yet." />
+          )}
           {!!data.sellerApprovalTrend?.length && (
             <>
               <h3 className="mt-5 font-bold">Seller Approval Trend</h3>

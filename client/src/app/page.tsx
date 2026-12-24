@@ -7,7 +7,10 @@ import { useRouter } from "next/navigation";
 import { publicFetch } from "@/lib/api";
 import ListingCard from "@/components/ListingCard";
 import { EmptyState, ErrorState, ListingSkeleton, Stars } from "@/components/ui";
-import { categoryImageSrc, type Category, type Listing } from "@/lib/market";
+import { categoryImageSrc, sellHrefFor, type Category, type Listing } from "@/lib/market";
+import { useMe } from "@/lib/useMe";
+import { useWishlistIds } from "@/lib/useWishlistIds";
+import { getRecentlyViewed } from "@/lib/recentlyViewed";
 
 export default function HomePage() {
   const router = useRouter();
@@ -17,6 +20,10 @@ export default function HomePage() {
   const [reviews, setReviews] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
+  const [recent, setRecent] = useState<Listing[]>([]);
+  const { me } = useMe();
+  const { ids: wishlistIds, toggle: toggleWishlist } = useWishlistIds();
+  const sellHref = sellHrefFor(me);
 
   async function load() {
     try {
@@ -35,7 +42,10 @@ export default function HomePage() {
     }
   }
   useEffect(() => {
+    // One-time read from browser storage after mount (no SSR mismatch).
+    const t = setTimeout(() => setRecent(getRecentlyViewed()), 0);
     (async () => { await load(); })();
+    return () => clearTimeout(t);
   }, []);
 
   // Same behaviour as the navbar search (hidden on this page): go to the
@@ -49,19 +59,19 @@ export default function HomePage() {
     <div>
       {/* Hero — solid mint panel left, lifestyle photo in its own right column */}
       <section className="px-3 pt-3 sm:px-5 sm:pt-5 lg:px-6" aria-label="Welcome to Notunbazar">
-        <div className="mx-auto grid max-w-7xl overflow-hidden rounded-[2rem] shadow-sm ring-1 ring-teal-900/5 lg:grid-cols-[3fr_2fr] dark:ring-teal-800/40">
-          <div className="flex min-w-0 flex-col justify-center bg-teal-100 p-7 sm:p-10 lg:p-14 xl:p-16 dark:bg-[#1D2924]">
+        <div className="mx-auto grid max-w-7xl overflow-hidden rounded-3xl shadow-sm ring-1 ring-teal-900/5 lg:grid-cols-[3fr_2fr] dark:ring-teal-800/40">
+          <div className="flex min-w-0 flex-col justify-center bg-teal-100 p-6 sm:p-8 lg:p-10 dark:bg-[#1D2924]">
             <p className="text-[11px] font-bold uppercase tracking-[0.22em] text-teal-800 sm:text-xs dark:text-teal-300">
               Bangladesh&apos;s Community Marketplace
             </p>
-            <h1 className="mt-5 text-4xl font-black leading-[1.05] tracking-tight sm:text-5xl xl:text-6xl">
+            <h1 className="mt-3 text-3xl font-black leading-[1.05] tracking-tight sm:text-4xl lg:text-5xl">
               <span className="block text-[#202B27] dark:text-white">Old treasures</span>
               <span className="block text-teal-700 dark:text-teal-300">New homes</span>
             </h1>
-            <p className="mt-5 max-w-md text-base leading-relaxed text-stone-600 sm:text-lg dark:text-stone-300">
+            <p className="mt-3 max-w-md text-base leading-relaxed text-stone-600 dark:text-stone-300">
               Buy and sell pre-loved items with ease. Turn what you no longer need into something someone else loves.
             </p>
-            <form onSubmit={submitHeroSearch} role="search" className="relative mt-8 w-full">
+            <form onSubmit={submitHeroSearch} role="search" className="relative mt-6 w-full">
               <label className="relative block">
                 <span className="sr-only">Search listings</span>
                 <Search className="pointer-events-none absolute left-4 top-1/2 h-5 w-5 -translate-y-1/2 text-teal-700 dark:text-teal-300" aria-hidden />
@@ -77,29 +87,31 @@ export default function HomePage() {
               </button>
             </form>
             {categories.length > 0 && (
-              <div className="mt-4 flex flex-wrap gap-2">
+              <div className="scrollbar-none mt-4 -mb-1 flex gap-2 overflow-x-auto pb-1 sm:flex-wrap sm:overflow-visible">
                 {categories.map((c) => (
-                  <Link key={c.id} href={`/listings?categoryId=${c.id}`} className="chip">
+                  <Link key={c.id} href={`/listings?categoryId=${c.id}`} className="chip shrink-0">
                     {c.name}
                   </Link>
                 ))}
               </div>
             )}
-            <div className="mt-8 flex flex-wrap gap-3">
+            <div className="mt-6 flex flex-wrap gap-3">
               <Link href="/listings" className="btn-primary !px-6 !py-3">
                 Browse items <ArrowRight className="h-4 w-4" aria-hidden />
               </Link>
-              <Link href="/signup?account=sell" className="btn-outline !bg-white/70 !px-6 !py-3 dark:!bg-transparent">
-                Sell an item <ArrowUpRight className="h-4 w-4" aria-hidden />
-              </Link>
+              {sellHref && (
+                <Link href={sellHref} className="btn-outline !bg-white/70 !px-6 !py-3 dark:!bg-transparent">
+                  Sell an item <ArrowUpRight className="h-4 w-4" aria-hidden />
+                </Link>
+              )}
             </div>
-            <p className="mt-8 flex items-center gap-2 text-sm text-stone-500 dark:text-stone-400">
+            <p className="mt-6 flex items-center gap-2 text-sm text-stone-500 dark:text-stone-400">
               <Users className="h-4 w-4 shrink-0 text-teal-700 dark:text-teal-300" aria-hidden />
               Safe, simple, and built for Bangladesh.
             </p>
           </div>
 
-          <div className="relative min-h-[260px] sm:min-h-[340px] lg:min-h-full">
+          <div className="relative min-h-[170px] sm:min-h-[220px] lg:min-h-full">
             <Image
               src="/hero-home.jpg"
               alt="A bright, calm living room with wooden furniture and houseplants — pre-loved pieces given a second life"
@@ -120,7 +132,7 @@ export default function HomePage() {
         )}
 
         {/* Featured */}
-        <section className="py-14" aria-labelledby="featured-heading">
+        <section className="py-10 sm:py-12" aria-labelledby="featured-heading">
           <div className="flex items-end justify-between gap-4">
             <div>
               <h2 id="featured-heading" className="text-2xl font-black sm:text-3xl">Featured Listings</h2>
@@ -130,18 +142,42 @@ export default function HomePage() {
               View all →
             </Link>
           </div>
-          <div className="mt-7">
+          <div className="mt-6">
             {loading ? (
               <ListingSkeleton />
             ) : featured.length ? (
-              <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
-                {featured.map((l) => <ListingCard key={l.id} listing={l} />)}
+              <div className="grid auto-rows-fr grid-cols-2 gap-3 sm:gap-5 lg:grid-cols-4">
+                {featured.map((l) => (
+                  <ListingCard
+                    key={l.id}
+                    listing={l}
+                    wishlisted={wishlistIds ? wishlistIds.includes(l.id) : undefined}
+                    onWishlist={toggleWishlist}
+                  />
+                ))}
               </div>
             ) : (
               <EmptyState title="No featured listings yet" hint="New approved listings will appear here. Browse all listings or be the first to sell." />
             )}
           </div>
         </section>
+
+        {/* Recently viewed — stored only in this browser */}
+        {recent.length > 0 && (
+          <section className="pb-12" aria-labelledby="recent-heading">
+            <h2 id="recent-heading" className="text-2xl font-black sm:text-3xl">Recently Viewed</h2>
+            <div className="mt-6 grid auto-rows-fr grid-cols-2 gap-3 sm:gap-5 lg:grid-cols-4">
+              {recent.slice(0, 8).map((l) => (
+                <ListingCard
+                  key={l.id}
+                  listing={l}
+                  wishlisted={wishlistIds ? wishlistIds.includes(l.id) : undefined}
+                  onWishlist={toggleWishlist}
+                />
+              ))}
+            </div>
+          </section>
+        )}
 
         {/* Categories */}
         <section className="pb-14" aria-labelledby="categories-heading">
@@ -233,9 +269,11 @@ export default function HomePage() {
           <Handshake className="mx-auto h-10 w-10" aria-hidden />
           <h2 className="mt-3 text-2xl font-black sm:text-3xl">Have something to sell?</h2>
           <p className="mx-auto mt-2 max-w-lg text-teal-100">Apply as a seller, get approved by our team, and reach thousands of buyers looking for quality pre-owned goods.</p>
-          <Link href="/signup?account=sell" className="btn-primary mt-6 !bg-white !px-6 !py-3 !text-teal-800 hover:!bg-teal-50">
-            Start Selling
-          </Link>
+          {sellHref && (
+            <Link href={sellHref} className="btn-primary mt-6 !bg-white !px-6 !py-3 !text-teal-800 hover:!bg-teal-50">
+              Start Selling
+            </Link>
+          )}
         </section>
       </div>
     </div>

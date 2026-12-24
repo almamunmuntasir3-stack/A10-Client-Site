@@ -1,7 +1,12 @@
+"use client";
 import Link from "next/link";
 import { Recycle, ShieldCheck, CreditCard, MessageCircle } from "lucide-react";
+import { useMe } from "@/lib/useMe";
+import { sellHrefFor } from "@/lib/market";
 
 export default function Footer() {
+  const { me } = useMe();
+  const sellHref = sellHrefFor(me);
   return (
     <footer className="mt-20 border-t border-teal-100 bg-white dark:border-teal-950 dark:bg-[#141C19]">
       <div className="mx-auto grid max-w-7xl gap-10 px-4 py-12 md:grid-cols-4">
@@ -19,7 +24,7 @@ export default function Footer() {
           <ul className="mt-3 space-y-2 text-sm text-stone-500">
             <li><Link href="/listings" className="hover:text-teal-700">Browse Listings</Link></li>
             <li><Link href="/categories" className="hover:text-teal-700">Categories</Link></li>
-            <li><Link href="/signup?account=sell" className="hover:text-teal-700">Start Selling</Link></li>
+            {sellHref && <li><Link href={sellHref} className="hover:text-teal-700">Start Selling</Link></li>}
           </ul>
         </nav>
         <nav aria-label="Company">

@@ -25,15 +25,15 @@ export default function AdminOrderDetail() {
       <Link href="/dashboard/admin/orders" className="text-sm font-semibold text-teal-700 hover:underline dark:text-teal-300">← All Orders</Link>
       <h1 className="mt-3 text-2xl font-black">Order #{id.slice(-8)}</h1>
       <div className="mt-5 grid gap-4 md:grid-cols-2">
-        <div className="card p-5 text-sm">
+        <div className="card p-4 text-sm sm:p-5">
           <h2 className="font-bold">Parties</h2>
-          <p className="mt-2">Buyer: <strong>{order.buyer?.name || "—"}</strong> ({order.buyer?.email || ""})</p>
-          <p>Seller: <strong>{order.seller?.name || "—"}</strong> ({order.seller?.email || ""})</p>
+          <p className="mt-2 break-words">Buyer: <strong>{order.buyer?.name || "—"}</strong> ({order.buyer?.email || ""})</p>
+          <p className="break-words">Seller: <strong>{order.seller?.name || "—"}</strong> ({order.seller?.email || ""})</p>
           <p>Product: <Link className="font-semibold text-teal-700 underline dark:text-teal-300" href={`/listings/${order.listingId}`}>{order.listingTitle || order.listingId}</Link></p>
           <p>Amount: <strong>{bdt(order.amount)}</strong></p>
           <div className="mt-2 flex gap-2"><StatusBadge status={order.status} /><StatusBadge status={order.paymentStatus} /></div>
         </div>
-        <div className="card p-5 text-sm">
+        <div className="card p-4 text-sm sm:p-5">
           <h2 className="font-bold">Shipping &amp; timeline</h2>
           <p className="mt-2">{addr.name || ""} {addr.phone || ""}</p>
           <p>{addr.address || "—"}{addr.city ? `, ${addr.city}` : ""}</p>
@@ -41,10 +41,10 @@ export default function AdminOrderDetail() {
         </div>
       </div>
       {order.payments?.length > 0 && (
-        <div className="card mt-4 p-5">
+        <div className="card mt-4 p-4 sm:p-5">
           <h2 className="font-bold">Payments</h2>
           <ul className="mt-2 space-y-1 font-mono text-xs">
-            {order.payments.map((p: any) => <li key={p.id}>{p.transactionId} · {bdt(p.amount)} · {p.status}</li>)}
+            {order.payments.map((p: any) => <li key={p.id} className="break-all">{p.transactionId} · {bdt(p.amount)} · {p.status}</li>)}
           </ul>
         </div>
       )}

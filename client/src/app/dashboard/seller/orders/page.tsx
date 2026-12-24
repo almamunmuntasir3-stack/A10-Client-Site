@@ -3,7 +3,7 @@ import { useCallback, useEffect, useState } from "react";
 import { apiFetch } from "@/lib/api";
 import { useToast } from "@/components/Providers";
 import OrderTable from "@/components/OrderTable";
-import { EmptyState, ErrorState, Pagination } from "@/components/ui";
+import { EmptyState, ErrorState, Pagination, TableSkeleton } from "@/components/ui";
 import type { Order, Paged } from "@/lib/market";
 
 export default function SellerOrdersPage() {
@@ -44,8 +44,8 @@ export default function SellerOrdersPage() {
       <h1 className="text-2xl font-black">Seller Orders</h1>
       <p className="mt-1 text-sm text-stone-500">Orders for your listings. Ship paid, confirmed orders from the order details.</p>
       <div className="mt-4">
-        <label><span className="sr-only">Order status</span>
-          <select className="input !w-auto !py-2" value={status} onChange={(e) => setStatus(e.target.value)}>
+        <label className="block w-full sm:inline-block sm:w-auto"><span className="sr-only">Order status</span>
+          <select className="input sm:!w-auto" value={status} onChange={(e) => setStatus(e.target.value)}>
             <option value="">All statuses</option>
             {["pending", "confirmed", "shipped", "delivered", "cancelled", "refunded"].map((s) => <option key={s} value={s} className="capitalize">{s}</option>)}
           </select>
@@ -55,14 +55,14 @@ export default function SellerOrdersPage() {
         {error ? (
           <ErrorState message={error} retry={() => load(page)} />
         ) : !data ? (
-          <div className="p-8 text-center text-stone-500">Loading orders…</div>
+          <TableSkeleton label="Loading orders…" />
         ) : data.items.length ? (
           <>
             <OrderTable orders={data.items} detailBase="/dashboard/seller/orders" showBuyer />
             <div className="mt-4 flex flex-wrap gap-2">
               {data.items.filter((o) => o.status === "confirmed" && o.paymentStatus === "paid").map((o) => (
-                <button key={o.id} onClick={() => ship(o.id)} disabled={busyId === o.id} className="btn-primary !py-2 text-xs">
-                  {busyId === o.id ? "Shipping…" : `Mark ${o.listingTitle || "item"} shipped`}
+                <button key={o.id} onClick={() => ship(o.id)} disabled={busyId === o.id} className="btn-primary max-w-full">
+                  <span className="truncate">{busyId === o.id ? "Shipping…" : `Mark ${o.listingTitle || "item"} shipped`}</span>
                 </button>
               ))}
             </div>

@@ -83,7 +83,7 @@ export default function ListingForm({ initial, onDone }: Props) {
   }
 
   return (
-    <form onSubmit={submit} className="card max-w-3xl space-y-4 p-6">
+    <form onSubmit={submit} className="card max-w-3xl space-y-4 p-5 sm:p-6">
       <label><span className="label mb-1">Title *</span><input className="input" value={form.title} onChange={(e) => setForm({ ...form, title: e.target.value })} required maxLength={150} placeholder="e.g. iPhone 12 — 128GB, battery 89%" /></label>
       <label><span className="label mb-1">Description *</span><textarea className="input" rows={6} value={form.description} onChange={(e) => setForm({ ...form, description: e.target.value })} required placeholder="Describe the item's condition, accessories, reason for selling…" /></label>
       <div className="grid gap-4 sm:grid-cols-2">
@@ -98,29 +98,29 @@ export default function ListingForm({ initial, onDone }: Props) {
             {CONDITIONS.map((c) => <option key={c.value} value={c.value}>{c.label} — {c.hint}</option>)}
           </select>
         </label>
-        <label><span className="label mb-1">Price (BDT) *</span><input className="input" type="number" min="1" step="1" value={form.price} onChange={(e) => setForm({ ...form, price: e.target.value })} required /></label>
+        <label><span className="label mb-1">Price (BDT) *</span><input className="input" type="number" inputMode="numeric" min="1" step="1" value={form.price} onChange={(e) => setForm({ ...form, price: e.target.value })} required /></label>
         <label><span className="label mb-1">Location *</span><input className="input" value={form.location} onChange={(e) => setForm({ ...form, location: e.target.value })} required placeholder="e.g. Mirpur, Dhaka" /></label>
       </div>
 
       <div>
         <span className="label mb-1">Images (up to 8)</span>
-        <div className="mb-2 flex flex-wrap gap-2">
+        <div className="mb-3 grid grid-cols-3 gap-2 sm:grid-cols-4">
           {images.map((src, i) => (
-            <span key={src + i} className="relative">
+            <span key={src + i} className="relative block">
               {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src={src} alt="" className="h-20 w-24 rounded-xl object-cover" />
-              <button type="button" onClick={() => setImages(images.filter((_, x) => x !== i))} aria-label="Remove image" className="absolute -right-2 -top-2 rounded-full bg-red-600 p-1 text-white"><X className="h-3 w-3" /></button>
+              <img src={src} alt="" className="aspect-[4/3] w-full rounded-xl object-cover" />
+              <button type="button" onClick={() => setImages(images.filter((_, x) => x !== i))} aria-label="Remove image" className="absolute right-1 top-1 flex min-h-11 min-w-11 items-center justify-center rounded-full bg-red-600/95 text-white shadow-sm"><X className="h-4 w-4" aria-hidden /></button>
             </span>
           ))}
           {newFiles.map((f, i) => (
-            <span key={f.name + i} className="relative">
+            <span key={f.name + i} className="relative block">
               {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src={URL.createObjectURL(f)} alt="" className="h-20 w-24 rounded-xl object-cover" />
-              <button type="button" onClick={() => setNewFiles(newFiles.filter((_, x) => x !== i))} aria-label="Remove image" className="absolute -right-2 -top-2 rounded-full bg-red-600 p-1 text-white"><X className="h-3 w-3" /></button>
+              <img src={URL.createObjectURL(f)} alt="" className="aspect-[4/3] w-full rounded-xl object-cover" />
+              <button type="button" onClick={() => setNewFiles(newFiles.filter((_, x) => x !== i))} aria-label="Remove image" className="absolute right-1 top-1 flex min-h-11 min-w-11 items-center justify-center rounded-full bg-red-600/95 text-white shadow-sm"><X className="h-4 w-4" aria-hidden /></button>
             </span>
           ))}
         </div>
-        <button type="button" className="btn-outline !py-2 text-xs" onClick={() => fileRef.current?.click()}>Add images</button>
+        <button type="button" className="btn-outline" onClick={() => fileRef.current?.click()}>Add images</button>
         <input ref={fileRef} type="file" accept="image/png,image/jpeg,image/webp,image/gif" multiple className="hidden" onChange={(e) => pickFiles(e.target.files)} />
         <p className="mt-1 text-xs text-stone-400">Uploaded to the marketplace image host when you save. First image is the cover photo.</p>
       </div>

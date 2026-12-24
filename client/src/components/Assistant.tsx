@@ -1,5 +1,5 @@
 "use client";
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { MessageCircle, X, Send, Sparkles } from "lucide-react";
 import { publicFetch } from "@/lib/api";
@@ -21,6 +21,27 @@ export default function Assistant() {
     { role: "assistant", text: "Hi, I'm the Notunbazar Assistant. Tell me what you're looking for — for example “used iPhone under 30,000 BDT in Dhaka” — and I'll check real approved listings. I can also explain selling, payments and reviews." },
   ]);
   const bottomRef = useRef<HTMLDivElement>(null);
+  const panelRef = useRef<HTMLElement>(null);
+
+  // On phones the chat is full-screen; track the visual viewport so the
+  // input stays above the on-screen keyboard instead of behind it.
+  useEffect(() => {
+    if (!open) return;
+    const panel = panelRef.current;
+    const vv = window.visualViewport;
+    if (!panel || !vv) return;
+    const apply = () => {
+      panel.style.height = window.innerWidth < 640 ? `${vv.height}px` : "";
+    };
+    apply();
+    vv.addEventListener("resize", apply);
+    window.addEventListener("orientationchange", apply);
+    return () => {
+      vv.removeEventListener("resize", apply);
+      window.removeEventListener("orientationchange", apply);
+      panel.style.height = "";
+    };
+  }, [open]);
 
   async function send(text?: string) {
     const message = (text ?? input).trim();
@@ -44,23 +65,31 @@ export default function Assistant() {
       <button
         onClick={() => setOpen((o) => !o)}
         aria-expanded={open}
-        aria-label="Open Notunbazar Assistant"
-        className="fixed bottom-5 right-5 z-[110] flex items-center gap-2 rounded-full bg-teal-700 px-4 py-3 text-sm font-semibold text-white shadow-lg transition hover:bg-teal-800"
+        aria-label="Notunbazar Assistant"
+        title="Notunbazar Assistant"
+        className="fixed bottom-[calc(4.5rem+env(safe-area-inset-bottom))] right-4 z-[110] flex h-12 w-12 items-center justify-center rounded-full bg-teal-700 text-white shadow-lg transition hover:bg-teal-800 lg:bottom-5 lg:right-5 lg:h-[52px] lg:w-[52px]"
       >
-        {open ? <X className="h-5 w-5" /> : <MessageCircle className="h-5 w-5" />}
-        <span className="hidden sm:inline">Notunbazar Assistant</span>
+        {open ? <X className="h-5 w-5" aria-hidden /> : <MessageCircle className="h-5.5 w-5.5" aria-hidden />}
       </button>
 
       {open && (
-        <section className="card fixed bottom-24 right-4 z-[110] flex h-[min(560px,calc(100vh-8rem))] w-[min(400px,calc(100vw-2rem))] flex-col overflow-hidden shadow-2xl sm:right-5" aria-label="Notunbazar Assistant chat">
+        <section
+          ref={panelRef}
+          className="fixed inset-0 z-[110] flex h-dvh w-full flex-col overflow-hidden bg-white shadow-2xl sm:inset-auto sm:bottom-24 sm:right-5 sm:h-[min(560px,calc(100dvh-8rem))] sm:w-[min(400px,calc(100vw-2rem))] sm:rounded-2xl sm:border sm:border-teal-100 dark:bg-[#1d2924] dark:sm:border-teal-900"
+          aria-label="Notunbazar Assistant chat"
+        >
           <header className="flex items-center gap-2 bg-teal-800 px-4 py-3 text-white">
             <Sparkles className="h-5 w-5" aria-hidden />
             <div>
               <p className="font-bold leading-tight">Notunbazar Assistant</p>
               <p className="text-xs text-teal-100">Recommends only real approved listings</p>
             </div>
-            <button className="ml-auto rounded-full p-1 hover:bg-teal-700" onClick={() => setOpen(false)} aria-label="Close assistant">
-              <X className="h-5 w-5" />
+            <button
+              className="ml-auto inline-flex min-h-11 min-w-11 items-center justify-center rounded-full transition hover:bg-teal-700"
+              onClick={() => setOpen(false)}
+              aria-label="Close assistant"
+            >
+              <X className="h-5 w-5" aria-hidden />
             </button>
           </header>
 
@@ -106,7 +135,7 @@ export default function Assistant() {
             <div ref={bottomRef} />
           </div>
 
-          <div className="border-t border-teal-100 p-3 dark:border-teal-950">
+          <div className="border-t border-teal-100 p-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] dark:border-teal-950">
             <div className="mb-2 flex flex-wrap gap-1.5">
               {SUGGESTIONS.map((s) => (
                 <button key={s} onClick={() => send(s)} className="chip hover:bg-teal-50 dark:hover:bg-teal-950" disabled={busy}>
@@ -124,7 +153,7 @@ export default function Assistant() {
               <label className="sr-only" htmlFor="assistant-input">Ask the Notunbazar Assistant</label>
               <input id="assistant-input" value={input} onChange={(e) => setInput(e.target.value)} placeholder="e.g. used bicycle under 15000 in Chittagong" className="input !rounded-full" disabled={busy} />
               <button className="btn-primary !rounded-full !px-3.5" disabled={busy || !input.trim()} aria-label="Send message">
-                <Send className="h-4 w-4" />
+                <Send className="h-4 w-4" aria-hidden />
               </button>
             </form>
           </div>

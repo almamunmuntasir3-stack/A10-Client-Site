@@ -1,5 +1,6 @@
 ﻿"use client";
 import { createContext, useCallback, useContext, useEffect, useState, type ReactNode } from "react";
+import { AlertCircle, CheckCircle2, Info } from "lucide-react";
 
 type Toast = { id: number; msg: string; type: "success" | "error" | "info" };
 const ToastCtx = createContext<(msg: string, type?: Toast["type"]) => void>(() => {});
@@ -69,12 +70,16 @@ export default function Providers({ children }: { children: ReactNode }) {
   return (
     <ToastCtx.Provider value={push}>
       <ThemeCtx.Provider value={{ dark, mounted, toggleTheme, setTheme }}>{children}</ThemeCtx.Provider>
-      <div className="fixed bottom-4 right-4 z-[100] flex flex-col gap-2" role="status" aria-live="polite">
-        {toasts.map((t) => (
-          <div key={t.id} className={`max-w-sm rounded-xl px-4 py-3 text-sm font-medium text-white shadow-lg ${t.type === "error" ? "bg-red-700" : t.type === "info" ? "bg-stone-700" : "bg-teal-700"}`}>
-            {t.msg}
-          </div>
-        ))}
+      <div className="fixed inset-x-3 top-[max(0.75rem,env(safe-area-inset-top))] z-[140] flex flex-col gap-2 sm:inset-x-auto sm:right-4 sm:top-4 sm:w-[min(24rem,calc(100vw-2rem))]" role="status" aria-live="polite">
+        {toasts.map((t) => {
+          const Icon = t.type === "error" ? AlertCircle : t.type === "info" ? Info : CheckCircle2;
+          return (
+            <div key={t.id} className={`flex items-start gap-2.5 rounded-2xl px-4 py-3 text-sm font-medium text-white shadow-lg ring-1 ring-black/10 ${t.type === "error" ? "bg-red-700" : t.type === "info" ? "bg-stone-700" : "bg-teal-700"}`}>
+              <Icon className="mt-0.5 h-4.5 w-4.5 shrink-0" aria-hidden />
+              <span className="min-w-0">{t.msg}</span>
+            </div>
+          );
+        })}
       </div>
     </ToastCtx.Provider>
   );

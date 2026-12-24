@@ -31,8 +31,8 @@ function Inner() {
   }, [sessionId]);
 
   return (
-    <div className="mx-auto max-w-md px-4 py-20 text-center">
-      <div className="card p-8">
+    <div className="mx-auto max-w-md px-4 py-16 text-center sm:py-20">
+      <div className="card p-6 sm:p-8">
         {state === "checking" && (
           <>
             <Loader2 className="mx-auto h-10 w-10 animate-spin text-teal-700" aria-hidden />

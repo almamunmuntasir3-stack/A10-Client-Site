@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { apiFetch } from "@/lib/api";
 import { useToast } from "@/components/Providers";
-import { ConfirmDialog, EmptyState, ErrorState, Pagination, StatusBadge } from "@/components/ui";
+import { ConfirmDialog, EmptyState, ErrorState, Pagination, StatusBadge, TableSkeleton } from "@/components/ui";
 import { bdt, type Listing, type Paged } from "@/lib/market";
 
 function Inner() {
@@ -63,9 +63,9 @@ function Inner() {
       <h1 className="text-2xl font-black">Manage Listings</h1>
       <p className="mt-1 text-sm text-stone-500">Approve, reject, feature or remove marketplace listings.</p>
       <div className="mt-4 flex flex-wrap gap-3">
-        <label className="min-w-52 flex-1"><span className="sr-only">Search listings</span><input className="input !py-2" value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Search title, description, location…" /></label>
-        <label><span className="sr-only">Status</span>
-          <select className="input !w-auto !py-2" value={status} onChange={(e) => setStatus(e.target.value)}>
+        <label className="min-w-0 flex-1 basis-full sm:basis-auto sm:min-w-52"><span className="sr-only">Search listings</span><input className="input" value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Search title, description, location…" /></label>
+        <label className="w-full sm:w-auto"><span className="sr-only">Status</span>
+          <select className="input sm:!w-auto" value={status} onChange={(e) => setStatus(e.target.value)}>
             <option value="">All statuses</option>
             <option value="pending">Pending</option><option value="approved">Approved (active)</option><option value="rejected">Rejected</option><option value="sold">Sold</option>
           </select>
@@ -74,26 +74,60 @@ function Inner() {
 
       <div className="mt-5">
         {error ? <ErrorState message={error} retry={() => load(page)} />
-          : !data ? <div className="p-8 text-center text-stone-500">Loading listings…</div>
+          : !data ? <TableSkeleton label="Loading listings…" />
           : data.items.length ? (
             <>
-              <div className="card overflow-x-auto">
-                <table className="w-full min-w-[820px] text-left text-sm">
+              {/* Mobile: one card per listing */}
+              <div className="space-y-3 md:hidden">
+                {data.items.map((l) => (
+                  <article key={l.id} className="card p-4">
+                    <div className="flex items-center gap-3">
+                      {l.images?.[0] ? (
+                        // eslint-disable-next-line @next/next/no-img-element
+                        <img src={l.images[0]} alt="" className="h-14 w-16 shrink-0 rounded-xl object-cover" />
+                      ) : null}
+                      <div className="min-w-0">
+                        <Link href={`/listings/${l.id}`} className="line-clamp-2 font-semibold hover:underline">{l.title}</Link>
+                        <p className="mt-0.5 truncate text-xs text-stone-500 dark:text-stone-400">{l.categoryName} · {l.location}</p>
+                        <p className="truncate text-xs text-stone-500 dark:text-stone-400">Seller: {l.seller?.name || "—"}</p>
+                      </div>
+                    </div>
+                    <div className="mt-3 flex flex-wrap items-center gap-1.5">
+                      <p className="font-black text-teal-800 dark:text-teal-200">{bdt(l.price)}</p>
+                      <StatusBadge status={l.status} />
+                      {l.isFeatured && <span className="badge bg-teal-700 text-white">Featured</span>}
+                      <span className="text-xs text-stone-500 dark:text-stone-400">Views: {l.views || 0}</span>
+                    </div>
+                    <div className="mt-3 grid grid-cols-2 gap-2">
+                      <button disabled={busyId === l.id} className="btn-primary" onClick={() => act(l.id, `/api/listings/admin/${l.id}/status`, { status: "approved" }, "Listing approved")}>Approve</button>
+                      <button disabled={busyId === l.id} className="btn-outline" onClick={() => act(l.id, `/api/listings/admin/${l.id}/status`, { status: "rejected" }, "Listing rejected")}>Reject</button>
+                      <button disabled={busyId === l.id} className="btn-outline" onClick={() => act(l.id, `/api/listings/admin/${l.id}/feature`, { isFeatured: !l.isFeatured }, l.isFeatured ? "Removed from featured" : "Marked featured")}>{l.isFeatured ? "Unfeature" : "Feature"}</button>
+                      <button disabled={busyId === l.id} className="btn-danger" onClick={() => setToDelete(l)}>Remove</button>
+                    </div>
+                  </article>
+                ))}
+              </div>
+
+              <div className="table-wrap hidden md:block">
+                <table className="table min-w-[820px]">
                   <thead><tr className="border-b border-teal-100 text-stone-500 dark:border-teal-950"><th className="px-4 py-3 font-medium">Listing</th><th className="px-4 py-3 font-medium">Seller</th><th className="px-4 py-3 font-medium">Price</th><th className="px-4 py-3 font-medium">Status</th><th className="px-4 py-3 font-medium">Views</th><th className="px-4 py-3 font-medium">Actions</th></tr></thead>
                   <tbody>
                     {data.items.map((l) => (
                       <tr key={l.id} className="border-b border-teal-50 last:border-0 dark:border-teal-950/60">
-                        <td className="px-4 py-3"><span className="flex items-center gap-2">{l.images?.[0] ? <img src={l.images[0]} alt="" className="h-10 w-14 rounded-lg object-cover" /> : null}<span><Link href={`/listings/${l.id}`} className="font-semibold hover:underline">{l.title}</Link><span className="block text-xs text-stone-400">{l.categoryName} · {l.location}</span></span></span></td>
+                        <td className="px-4 py-3"><span className="flex items-center gap-2">{l.images?.[0] ? (
+                          // eslint-disable-next-line @next/next/no-img-element
+                          <img src={l.images[0]} alt="" className="h-10 w-14 rounded-lg object-cover" />
+                        ) : null}<span><Link href={`/listings/${l.id}`} className="font-semibold hover:underline">{l.title}</Link><span className="block text-xs text-stone-400">{l.categoryName} · {l.location}</span></span></span></td>
                         <td className="px-4 py-3">{l.seller?.name || "—"}</td>
                         <td className="px-4 py-3 font-semibold">{bdt(l.price)}</td>
                         <td className="px-4 py-3"><StatusBadge status={l.status} />{l.isFeatured && <span className="badge ml-1 bg-teal-700 text-white">Featured</span>}</td>
                         <td className="px-4 py-3">{l.views || 0}</td>
                         <td className="px-4 py-3">
                           <span className="flex flex-wrap gap-1">
-                            <button disabled={busyId === l.id} className="btn-primary !px-3 !py-1.5 text-xs" onClick={() => act(l.id, `/api/listings/admin/${l.id}/status`, { status: "approved" }, "Listing approved")}>Approve</button>
-                            <button disabled={busyId === l.id} className="btn-outline !px-3 !py-1.5 text-xs" onClick={() => act(l.id, `/api/listings/admin/${l.id}/status`, { status: "rejected" }, "Listing rejected")}>Reject</button>
-                            <button disabled={busyId === l.id} className="btn-outline !px-3 !py-1.5 text-xs" onClick={() => act(l.id, `/api/listings/admin/${l.id}/feature`, { isFeatured: !l.isFeatured }, l.isFeatured ? "Removed from featured" : "Marked featured")}>{l.isFeatured ? "Unfeature" : "Feature"}</button>
-                            <button disabled={busyId === l.id} className="btn-danger !px-3 !py-1.5 text-xs" onClick={() => setToDelete(l)}>Remove</button>
+                            <button disabled={busyId === l.id} className="btn-primary !px-3" onClick={() => act(l.id, `/api/listings/admin/${l.id}/status`, { status: "approved" }, "Listing approved")}>Approve</button>
+                            <button disabled={busyId === l.id} className="btn-outline !px-3" onClick={() => act(l.id, `/api/listings/admin/${l.id}/status`, { status: "rejected" }, "Listing rejected")}>Reject</button>
+                            <button disabled={busyId === l.id} className="btn-outline !px-3" onClick={() => act(l.id, `/api/listings/admin/${l.id}/feature`, { isFeatured: !l.isFeatured }, l.isFeatured ? "Removed from featured" : "Marked featured")}>{l.isFeatured ? "Unfeature" : "Feature"}</button>
+                            <button disabled={busyId === l.id} className="btn-danger !px-3" onClick={() => setToDelete(l)}>Remove</button>
                           </span>
                         </td>
                       </tr>

@@ -1,8 +1,8 @@
 "use client";
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useId, useState } from "react";
 import { apiFetch } from "@/lib/api";
 import { useToast } from "@/components/Providers";
-import { ConfirmDialog, EmptyState, ErrorState, Pagination, StatusBadge, fmtDate } from "@/components/ui";
+import { ConfirmDialog, EmptyState, ErrorState, Modal, Pagination, StatusBadge, TableSkeleton, fmtDate } from "@/components/ui";
 import type { Paged } from "@/lib/market";
 
 type AnyUser = any;
@@ -17,6 +17,7 @@ export default function AdminUsersPage() {
   const [detail, setDetail] = useState<any>(null);
   const [pending, setPending] = useState<{ user: AnyUser; action: "ban" | "unban" | "promote" | "demote" } | null>(null);
   const [busy, setBusy] = useState(false);
+  const detailTitleId = useId();
 
   const load = useCallback(async (p = page) => {
     const params = new URLSearchParams({ page: String(p), limit: "15" });
@@ -61,9 +62,9 @@ export default function AdminUsersPage() {
     <div>
       <h1 className="text-2xl font-black">Manage Users</h1>
       <div className="mt-4 flex flex-wrap gap-3">
-        <label className="min-w-52 flex-1"><span className="sr-only">Search users</span><input className="input !py-2" value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Search by name or email…" /></label>
-        <label><span className="sr-only">Role</span>
-          <select className="input !w-auto !py-2" value={role} onChange={(e) => setRole(e.target.value)}>
+        <label className="min-w-0 flex-1 basis-full sm:basis-auto sm:min-w-52"><span className="sr-only">Search users</span><input className="input" value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Search by name or email…" /></label>
+        <label className="w-full sm:w-auto"><span className="sr-only">Role</span>
+          <select className="input sm:!w-auto" value={role} onChange={(e) => setRole(e.target.value)}>
             <option value="">All roles</option><option value="user">Buyers</option><option value="seller">Sellers</option><option value="admin">Admins</option>
           </select>
         </label>
@@ -71,28 +72,65 @@ export default function AdminUsersPage() {
 
       <div className="mt-5">
         {error ? <ErrorState message={error} retry={() => load(page)} />
-          : !data ? <div className="p-8 text-center text-stone-500">Loading users…</div>
+          : !data ? <TableSkeleton label="Loading users…" />
           : data.items.length ? (
             <>
-              <div className="card overflow-x-auto">
-                <table className="w-full min-w-[760px] text-left text-sm">
+              {/* Mobile: one card per user */}
+              <div className="space-y-3 md:hidden">
+                {data.items.map((u) => (
+                  <article key={u.id} className="card p-4">
+                    <div className="flex items-center gap-3">
+                      {u.image ? (
+                        // eslint-disable-next-line @next/next/no-img-element
+                        <img src={u.image} alt="" className="h-11 w-11 shrink-0 rounded-full object-cover" />
+                      ) : (
+                        <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-teal-100 font-bold text-teal-800">{(u.name || "U")[0]?.toUpperCase()}</span>
+                      )}
+                      <div className="min-w-0">
+                        <p className="truncate font-semibold">{u.name}</p>
+                        <p className="truncate text-xs text-stone-500 dark:text-stone-400">{u.email}</p>
+                      </div>
+                    </div>
+                    <div className="mt-3 flex flex-wrap items-center gap-1.5">
+                      <span className="badge bg-teal-50 capitalize text-teal-700 dark:bg-teal-950">{u.role}</span>
+                      {u.role === "seller" && <StatusBadge status={u.sellerStatus || "approved"} />}
+                      {u.isBanned ? <span className="badge bg-red-600 text-white">Banned</span> : u.role === "admin" ? <span className="badge bg-stone-700 text-white">Admin</span> : <span className="badge bg-teal-50 text-teal-700 dark:bg-teal-950">Active</span>}
+                      <span className="text-xs text-stone-500 dark:text-stone-400">Joined {fmtDate(u.createdAt)}</span>
+                    </div>
+                    <div className="mt-3 flex flex-wrap gap-2">
+                      <button className="btn-outline flex-1" onClick={() => view(u)}>Details</button>
+                      {u.role !== "admin" && (u.isBanned
+                        ? <button className="btn-outline flex-1" onClick={() => setPending({ user: u, action: "unban" })}>Unban</button>
+                        : <button className="btn-danger flex-1" onClick={() => setPending({ user: u, action: "ban" })}>Ban</button>)}
+                      {u.role === "user" && <button className="btn-outline flex-1" onClick={() => setPending({ user: u, action: "promote" })}>Promote to seller</button>}
+                      {u.role === "seller" && <button className="btn-outline flex-1" onClick={() => setPending({ user: u, action: "demote" })}>Make buyer</button>}
+                    </div>
+                  </article>
+                ))}
+              </div>
+
+              <div className="table-wrap hidden md:block">
+                <table className="table min-w-[760px]">
                   <thead><tr className="border-b border-teal-100 text-stone-500 dark:border-teal-950"><th className="px-4 py-3 font-medium">User</th><th className="px-4 py-3 font-medium">Role</th><th className="px-4 py-3 font-medium">Seller status</th><th className="px-4 py-3 font-medium">Status</th><th className="px-4 py-3 font-medium">Joined</th><th className="px-4 py-3 font-medium">Actions</th></tr></thead>
                   <tbody>
                     {data.items.map((u) => (
                       <tr key={u.id} className="border-b border-teal-50 last:border-0 dark:border-teal-950/60">
-                        <td className="px-4 py-3"><span className="flex items-center gap-2">{u.image ? <img src={u.image} alt="" className="h-8 w-8 rounded-full object-cover" /> : <span className="flex h-8 w-8 items-center justify-center rounded-full bg-teal-100 font-bold text-teal-800">{(u.name || "U")[0]?.toUpperCase()}</span>}<span><span className="block font-semibold">{u.name}</span><span className="text-xs text-stone-400">{u.email}</span></span></span></td>
+                        <td className="px-4 py-3"><span className="flex items-center gap-2">{u.image ? (
+                          // eslint-disable-next-line @next/next/no-img-element
+                          <img src={u.image} alt="" className="h-8 w-8 rounded-full object-cover" />
+                        ) : <span className="flex h-8 w-8 items-center justify-center rounded-full bg-teal-100 font-bold text-teal-800">{(u.name || "U")[0]?.toUpperCase()}</span>}<span><span className="block font-semibold">{u.name}</span><span className="text-xs text-stone-400">{u.email}</span></span></span></td>
                         <td className="px-4 py-3 capitalize">{u.role}</td>
                         <td className="px-4 py-3">{u.role === "seller" ? <StatusBadge status={u.sellerStatus || "approved"} /> : "—"}</td>
                         <td className="px-4 py-3">{u.isBanned ? <span className="badge bg-red-600 text-white">Banned</span> : u.role === "admin" ? <span className="badge bg-stone-700 text-white">Admin</span> : <span className="badge bg-teal-50 text-teal-700 dark:bg-teal-950">Active</span>}</td>
                         <td className="px-4 py-3 text-stone-500">{fmtDate(u.createdAt)}</td>
                         <td className="px-4 py-3">
                           <span className="flex flex-wrap gap-1">
-                            <button className="btn-outline !px-3 !py-1.5 text-xs" onClick={() => view(u)}>Details</button>
+                            <button className="btn-outline !px-3" onClick={() => view(u)}>Details</button>
                             {u.role !== "admin" && (u.isBanned
-                              ? <button className="btn-outline !px-3 !py-1.5 text-xs" onClick={() => setPending({ user: u, action: "unban" })}>Unban</button>
-                              : <button className="btn-danger !px-3 !py-1.5 text-xs" onClick={() => setPending({ user: u, action: "ban" })}>Ban</button>)}
-                            {u.role === "user" && <button className="btn-outline !px-3 !py-1.5 text-xs" onClick={() => setPending({ user: u, action: "promote" })}>Promote to seller</button>}
-                            {u.role === "seller" && <button className="btn-outline !px-3 !py-1.5 text-xs" onClick={() => setPending({ user: u, action: "demote" })}>Make buyer</button>}
+                              ? <button className="btn-outline !px-3" onClick={() => setPending({ user: u, action: "unban" })}>Unban</button>
+                              : <button className="btn-danger !px-3" onClick={() => setPending({ user: u, action: "ban" })}>Ban</button>)}
+                            {u.role === "user" && <button className="btn-outline !px-3" onClick={() => setPending({ user: u, action: "promote" })}>Promote to seller</button>}
+                            {u.role === "seller" && <button className="btn-outline !px-3" onClick={() => setPending({ user: u, action: "demote" })}>Make buyer</button>}
                           </span>
                         </td>
                       </tr>
@@ -106,21 +144,19 @@ export default function AdminUsersPage() {
       </div>
 
       {detail && (
-        <div className="fixed inset-0 z-[120] flex items-center justify-center bg-black/50 p-4" role="dialog" aria-modal="true" aria-label="User details">
-          <div className="card w-full max-w-md p-6">
-            <h2 className="text-lg font-bold">{detail.name}</h2>
-            <dl className="mt-3 space-y-1 text-sm">
-              <div className="flex gap-2"><dt className="w-28 text-stone-500">Email</dt><dd>{detail.email}</dd></div>
-              <div className="flex gap-2"><dt className="w-28 text-stone-500">Role</dt><dd className="capitalize">{detail.role}{detail.role === "seller" ? ` (${detail.sellerStatus || "approved"})` : ""}</dd></div>
-              <div className="flex gap-2"><dt className="w-28 text-stone-500">Phone</dt><dd>{detail.phone || "—"}</dd></div>
-              <div className="flex gap-2"><dt className="w-28 text-stone-500">Address</dt><dd>{detail.address || "—"}</dd></div>
-              {detail.businessName && <div className="flex gap-2"><dt className="w-28 text-stone-500">Business</dt><dd>{detail.businessName}</dd></div>}
-              <div className="flex gap-2"><dt className="w-28 text-stone-500">Listings / Orders</dt><dd>{detail.stats?.listings ?? 0} / {detail.stats?.orders ?? 0}</dd></div>
-              <div className="flex gap-2"><dt className="w-28 text-stone-500">Wishlist</dt><dd>{detail.wishlist?.length ?? 0} items</dd></div>
-            </dl>
-            <button className="btn-outline mt-5 !py-2" onClick={() => setDetail(null)}>Close</button>
-          </div>
-        </div>
+        <Modal onClose={() => setDetail(null)} labelledBy={detailTitleId}>
+          <h2 id={detailTitleId} className="text-lg font-bold">{detail.name}</h2>
+          <dl className="mt-3 space-y-1.5 text-sm">
+            <div className="flex gap-2"><dt className="w-24 shrink-0 text-stone-500 sm:w-28">Email</dt><dd className="min-w-0 break-words">{detail.email}</dd></div>
+            <div className="flex gap-2"><dt className="w-24 shrink-0 text-stone-500 sm:w-28">Role</dt><dd className="capitalize">{detail.role}{detail.role === "seller" ? ` (${detail.sellerStatus || "approved"})` : ""}</dd></div>
+            <div className="flex gap-2"><dt className="w-24 shrink-0 text-stone-500 sm:w-28">Phone</dt><dd>{detail.phone || "—"}</dd></div>
+            <div className="flex gap-2"><dt className="w-24 shrink-0 text-stone-500 sm:w-28">Address</dt><dd className="min-w-0 break-words">{detail.address || "—"}</dd></div>
+            {detail.businessName && <div className="flex gap-2"><dt className="w-24 shrink-0 text-stone-500 sm:w-28">Business</dt><dd className="min-w-0 break-words">{detail.businessName}</dd></div>}
+            <div className="flex gap-2"><dt className="w-24 shrink-0 text-stone-500 sm:w-28">Listings / Orders</dt><dd>{detail.stats?.listings ?? 0} / {detail.stats?.orders ?? 0}</dd></div>
+            <div className="flex gap-2"><dt className="w-24 shrink-0 text-stone-500 sm:w-28">Wishlist</dt><dd>{detail.wishlist?.length ?? 0} items</dd></div>
+          </dl>
+          <button className="btn-outline mt-5" onClick={() => setDetail(null)}>Close</button>
+        </Modal>
       )}
 
       {pending && (

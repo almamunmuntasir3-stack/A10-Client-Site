@@ -3,7 +3,7 @@ import { useCallback, useEffect, useState } from "react";
 import { Trash2 } from "lucide-react";
 import { apiFetch } from "@/lib/api";
 import { useToast } from "@/components/Providers";
-import { ConfirmDialog, EmptyState, ErrorState, Pagination, Stars, fmtDate } from "@/components/ui";
+import { ConfirmDialog, EmptyState, ErrorState, Pagination, Stars, TableSkeleton, fmtDate } from "@/components/ui";
 
 export default function AdminReviewsPage() {
   const toast = useToast();
@@ -46,22 +46,22 @@ export default function AdminReviewsPage() {
       <h1 className="text-2xl font-black">Manage Reviews</h1>
       <p className="mt-1 text-sm text-stone-500">Remove abusive or fraudulent reviews. Genuine delivered-order reviews cannot be posted twice.</p>
       <div className="mt-4">
-        <label className="block max-w-md"><span className="sr-only">Search reviews</span><input className="input !py-2" value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Search review text…" /></label>
+        <label className="block w-full sm:max-w-md"><span className="sr-only">Search reviews</span><input className="input" value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Search review text…" /></label>
       </div>
       <div className="mt-5">
         {error ? <ErrorState message={error} retry={() => load(page)} />
-          : !data ? <div className="p-8 text-center text-stone-500">Loading reviews…</div>
+          : !data ? <TableSkeleton label="Loading reviews…" rows={3} />
           : data.items.length ? (
             <>
               <div className="space-y-3">
                 {data.items.map((r: any) => (
-                  <div key={r.id} className="card flex flex-wrap items-start gap-3 p-5">
+                  <div key={r.id} className="card flex flex-wrap items-start gap-3 p-4 sm:p-5">
                     <div className="min-w-0 flex-1">
                       <Stars value={r.rating} /> <strong className="text-sm">{r.rating}/5</strong>
                       {r.comment && <p className="mt-1 text-sm">“{r.comment}”</p>}
                       <p className="mt-1 text-xs text-stone-400">{r.reviewer?.name || "Buyer"} → seller {r.seller?.name || "—"} · {fmtDate(r.createdAt)}</p>
                     </div>
-                    <button className="btn-danger !px-3 !py-1.5 text-xs" onClick={() => setToDelete(r)} aria-label="Remove review"><Trash2 className="h-3.5 w-3.5" /> Remove</button>
+                    <button className="btn-danger" onClick={() => setToDelete(r)} aria-label="Remove review"><Trash2 className="h-4 w-4" aria-hidden /> Remove</button>
                   </div>
                 ))}
               </div>
